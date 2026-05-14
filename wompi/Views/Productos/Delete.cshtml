@@ -1,0 +1,28 @@
+﻿@model wompi.Models.Producto
+@{
+    ViewBag.Title = "Eliminar Producto";
+}
+
+<h2>Eliminar Producto</h2>
+
+<div class="alert alert-danger">
+    <strong>¿Está seguro que desea eliminar "@Model.Nombre"?</strong>
+</div>
+
+<dl class="dl-horizontal">
+    <dt>Nombre</dt>
+    <dd>@Model.Nombre</dd>
+    <dt>Descripción</dt>
+    <dd>@Model.Descripcion</dd>
+    <dt>Precio</dt>
+    <dd>$ @Model.Precio.ToString("N2")</dd>
+    <dt>Stock</dt>
+    <dd>@Model.Stock</dd>
+</dl>
+
+@using (Html.BeginForm("Delete", "Productos", new { id = Model.ProductoId }, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-default" })
+}

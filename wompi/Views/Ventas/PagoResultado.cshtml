@@ -1,0 +1,32 @@
+﻿@model wompi.Models.Venta
+@{
+    ViewBag.Title = "Resultado del Pago";
+    bool aprobado = Model.WompiEsAprobada == true;
+}
+
+<div class="text-center" style="padding: 50px 0;">
+    @if (aprobado)
+    {
+        <div class="alert alert-success">
+            <h2>✅ ¡Pago exitoso!</h2>
+            <p>El pago de la Venta <strong>#@Model.VentaId</strong> fue aprobado.</p>
+            <p>Monto: <strong>$ @Model.Total.ToString("N2")</strong></p>
+            <p>ID Transacción: <code>@Model.WompiIdTransaccion</code></p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <h2>⚠️ Pago no confirmado</h2>
+            <p>El pago de la Venta <strong>#@Model.VentaId</strong> no fue aprobado o está pendiente.</p>
+            <p>Puedes intentarlo nuevamente desde el detalle.</p>
+        </div>
+    }
+
+    <div style="margin-top: 20px;">
+        @Html.ActionLink("Ver detalle", "Details", new { id = Model.VentaId },
+            new { @class = "btn btn-primary" })
+        @Html.ActionLink("Ir a Ventas", "Index", null,
+            new { @class = "btn btn-default" })
+    </div>
+</div>

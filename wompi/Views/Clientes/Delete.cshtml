@@ -1,0 +1,28 @@
+﻿@model wompi.Models.Cliente
+@{
+    ViewBag.Title = "Eliminar Cliente";
+}
+
+<h2>Eliminar Cliente</h2>
+
+<div class="alert alert-danger">
+    <strong>¿Está seguro que desea eliminar a @Model.Nombre?</strong>
+</div>
+
+<dl class="dl-horizontal">
+    <dt>Nombre</dt>
+    <dd>@Model.Nombre</dd>
+    <dt>Email</dt>
+    <dd>@Model.Email</dd>
+    <dt>Teléfono</dt>
+    <dd>@Model.Telefono</dd>
+    <dt>Dirección</dt>
+    <dd>@Model.Direccion</dd>
+</dl>
+
+@using (Html.BeginForm("Delete", "Clientes", new { id = Model.ClienteId }, FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-default" })
+}

@@ -1,0 +1,78 @@
+﻿@model wompi.Models.Venta
+@{
+    ViewBag.Title = "Confirmación de pedido";
+    bool aprobado = Model.WompiEsAprobada == true;
+}
+
+<div class="text-center" style="max-width:500px; margin:40px auto; padding:0 15px;">
+
+    @if (aprobado)
+    {
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <span class="glyphicon glyphicon-ok-circle"></span>
+                    ¡Pago exitoso!
+                </h3>
+            </div>
+            <div class="panel-body">
+                <p class="lead">Gracias por tu compra.</p>
+                <p>Tu pedido <strong>#@Model.VentaId</strong> ha sido confirmado.</p>
+                <p>ID de transacción: <code>@Model.WompiIdTransaccion</code></p>
+
+                <div class="well well-sm" style="margin-top:15px;">
+                    <table class="table table-condensed" style="margin-bottom:0;">
+                        @foreach (var d in Model.Detalle)
+                        {
+                            <tr>
+                                <td class="text-left">@d.ProductoNombre × @d.Cantidad</td>
+                                <td class="text-right">$@d.Subtotal.ToString("N2")</td>
+                            </tr>
+                        }
+                        <tr>
+                            <td class="text-right"><strong>Total pagado</strong></td>
+                            <td class="text-right"><strong>$@Model.Total.ToString("N2")</strong></td>
+                        </tr>
+                    </table>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.WompiUrlQr))
+                {
+                    <p style="margin-top:10px;">
+                        <img src="@Model.WompiUrlQr" alt="QR comprobante" style="max-width:140px;" />
+                    </p>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="panel panel-warning">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <span class="glyphicon glyphicon-exclamation-sign"></span>
+                    Pago no confirmado
+                </h3>
+            </div>
+            <div class="panel-body">
+                <p>El pago del pedido <strong>#@Model.VentaId</strong> no pudo completarse.</p>
+                <p>Puedes intentarlo nuevamente desde el botón de abajo.</p>
+
+                @using (Html.BeginForm("Pagar", "Ventas", new { id = Model.VentaId }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success">
+                        <span class="glyphicon glyphicon-credit-card"></span>
+                        Reintentar pago con Wompi
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
+    <div style="margin-top:15px;">
+        @Html.ActionLink("Seguir comprando", "Index", "Tienda",
+            null, new { @class = "btn btn-default" })
+    </div>
+
+</div>

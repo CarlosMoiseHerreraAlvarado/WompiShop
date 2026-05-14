@@ -1,0 +1,36 @@
+﻿@model IEnumerable<wompi.Models.Producto>
+@{
+    ViewBag.Title = "Productos";
+}
+
+<h2>Productos</h2>
+<p>@Html.ActionLink("Agregar nuevo", "Create", null, new { @class = "btn btn-primary" })</p>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Precio ($)</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.ProductoId</td>
+                <td>@p.Nombre</td>
+                <td>@p.Descripcion</td>
+                <td>@p.Precio.ToString("N2")</td>
+                <td>@p.Stock</td>
+                <td>
+                    @Html.ActionLink("Editar", "Edit", new { id = p.ProductoId }, new { @class = "btn btn-warning btn-sm" })
+                    @Html.ActionLink("Eliminar", "Delete", new { id = p.ProductoId }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

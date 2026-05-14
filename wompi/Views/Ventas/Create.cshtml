@@ -1,0 +1,157 @@
+﻿@model  wompi.Models.Venta
+@{
+    ViewBag.Title = "Nueva Venta";
+    var productos = (List<wompi.Models.Producto>)ViewBag.Productos;
+}
+
+<h2>Nueva Venta</h2>
+
+@using (Html.BeginForm("Create", "Ventas", FormMethod.Post, new { id = "frmVenta" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.LabelFor(m => m.ClienteId)
+                @Html.DropDownList("ClienteId", (SelectList)ViewBag.Clientes,
+                    "-- Seleccione cliente --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.ClienteId, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+
+    <hr />
+    <h4>Detalle de productos</h4>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="form-group">
+                <label>Producto:</label>
+                <select id="ddlProducto" class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    @foreach (var p in productos)
+                    {
+                        <option value="@p.ProductoId"
+                                data-nombre="@p.Nombre"
+                                data-precio="@p.Precio.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">
+                            @p.Nombre — $@p.Precio.ToString("N2")
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>Cantidad:</label>
+                <input type="number" id="txtCantidad" class="form-control" value="1" min="1" />
+            </div>
+        </div>
+        <div class="col-md-2" style="padding-top:25px">
+            <button type="button" class="btn btn-info" id="btnAgregar">+ Agregar</button>
+        </div>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Precio Unit.</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="tbodyDetalle"></tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-right"><strong>TOTAL:</strong></td>
+                <td><strong>$ <span id="lblTotal">0.00</span></strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div id="hiddenInputs"></div>
+
+    <hr />
+    <button type="submit" class="btn btn-primary">Guardar Venta</button>
+    @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-default" })
+}
+
+@section Scripts {
+    <script>
+        var filas = [];
+
+        document.getElementById('btnAgregar').addEventListener('click', function () {
+            var ddl  = document.getElementById('ddlProducto');
+            var opt  = ddl.options[ddl.selectedIndex];
+            var cant = parseInt(document.getElementById('txtCantidad').value) || 0;
+
+            if (!ddl.value || cant <= 0) {
+                alert('Seleccione un producto y una cantidad válida.');
+                return;
+            }
+
+            var productoId = parseInt(ddl.value);
+            var nombre     = opt.getAttribute('data-nombre');
+            var precio     = parseFloat(opt.getAttribute('data-precio'));
+            var idx        = filas.findIndex(function (f) { return f.productoId === productoId; });
+
+            if (idx >= 0) {
+                filas[idx].cantidad += cant;
+            } else {
+                filas.push({ productoId: productoId, nombre: nombre, precio: precio, cantidad: cant });
+            }
+
+            renderTabla();
+            ddl.value = '';
+            document.getElementById('txtCantidad').value = 1;
+        });
+
+        function renderTabla() {
+            var tbody  = document.getElementById('tbodyDetalle');
+            var hidden = document.getElementById('hiddenInputs');
+            tbody.innerHTML  = '';
+            hidden.innerHTML = '';
+            var total = 0;
+
+            filas.forEach(function (f, i) {
+                var sub = f.precio * f.cantidad;
+                total  += sub;
+
+                var tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td>' + f.nombre + '</td>' +
+                    '<td>$ ' + f.precio.toFixed(2) + '</td>' +
+                    '<td>' + f.cantidad + '</td>' +
+                    '<td>$ ' + sub.toFixed(2) + '</td>' +
+                    '<td><button type="button" class="btn btn-danger btn-xs" onclick="eliminarFila(' + i + ')">✕</button></td>';
+                tbody.appendChild(tr);
+
+                var i1 = document.createElement('input');
+                i1.type = 'hidden'; i1.name = 'ProductoIds'; i1.value = f.productoId;
+                hidden.appendChild(i1);
+
+                var i2 = document.createElement('input');
+                i2.type = 'hidden'; i2.name = 'Cantidades'; i2.value = f.cantidad;
+                hidden.appendChild(i2);
+            });
+
+            document.getElementById('lblTotal').textContent = total.toFixed(2);
+        }
+
+        function eliminarFila(i) {
+            filas.splice(i, 1);
+            renderTabla();
+        }
+
+        document.getElementById('frmVenta').addEventListener('submit', function (e) {
+            if (filas.length === 0) {
+                e.preventDefault();
+                alert('Debe agregar al menos un producto.');
+            }
+        });
+    </script>
+}

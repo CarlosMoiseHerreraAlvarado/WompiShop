@@ -1,0 +1,107 @@
+﻿@model wompi.Models.Venta
+@{
+    ViewBag.Title = "Detalle de Venta";
+}
+<h2>Venta #@Model.VentaId</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="panel panel-default">
+    <div class="panel-heading"><strong>Encabezado</strong></div>
+    <div class="panel-body">
+        <dl class="dl-horizontal">
+            <dt>Cliente</dt>
+            <dd>@Model.ClienteNombre</dd>
+            <dt>Fecha</dt>
+            <dd>@Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")</dd>
+            <dt>Total</dt>
+            <dd><strong>$ @Model.Total.ToString("N2")</strong></dd>
+            <dt>Estado</dt>
+            <dd>
+                @if (Model.Estado == "Pagada")
+                {<span class="label label-success">Pagada</span> }
+                else if (Model.Estado == "Cancelada")
+                { <span class="label label-danger">Cancelada</span> }
+                else
+                { <span class="label label-warning">Pendiente</span>}
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<h4>Productos</h4>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Precio Unit.</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model.Detalle)
+        {
+            <tr>
+                <td>@d.ProductoNombre</td>
+                <td>$ @d.PrecioUnitario.ToString("N2")</td>
+                <td>@d.Cantidad</td>
+                <td>$ @d.Subtotal.ToString("N2")</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" class="text-right"><strong>TOTAL</strong></td>
+            <td><strong>$ @Model.Total.ToString("N2")</strong></td>
+        </tr>
+    </tfoot>
+</table>
+
+@if (!string.IsNullOrEmpty(Model.WompiUrlEnlace))
+{
+    <div class="panel panel-info">
+        <div class="panel-heading"><strong>Pago Wompi</strong></div>
+        <div class="panel-body">
+            <p>
+                <strong>URL:</strong>
+                <a href="@Model.WompiUrlEnlace" target="_blank">@Model.WompiUrlEnlace</a>
+            </p>
+            @if (!string.IsNullOrEmpty(Model.WompiUrlQr))
+            {
+                <p><strong>QR:</strong></p>
+                <img src="@Model.WompiUrlQr" alt="QR Pago" style="max-width:180px;" />
+            }
+            @if (!string.IsNullOrEmpty(Model.WompiIdTransaccion))
+            {
+                <p><strong>ID Transacción:</strong> @Model.WompiIdTransaccion</p>
+                <p>
+                    <strong>Resultado:</strong>
+                    @if (Model.WompiEsAprobada == true)
+                    {<span class="label label-success">Aprobado</span> }
+                    else
+                    { <span class="label label-danger">No aprobado</span>}
+                </p>
+            }
+        </div>
+    </div>
+}
+
+<div style="margin-top:15px">
+    @if (Model.Estado == "Pendiente")
+    {
+        using (Html.BeginForm("Pagar", "Ventas", new { id = Model.VentaId },
+            FormMethod.Post, new { style = "display:inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-success btn-lg"
+                    onclick="return confirm('¿Proceder al pago con Wompi?')">
+                💳 Pagar con Wompi — $ @Model.Total.ToString("N2")
+            </button>
+        }
+    }
+    @Html.ActionLink("Volver", "Index", null, new { @class = "btn btn-default" })
+</div>
