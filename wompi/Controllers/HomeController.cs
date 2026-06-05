@@ -22,12 +22,17 @@ namespace wompi.Controllers
                 var ahora = DateTime.Now;
                 var ofertas = db.Productos
                     .Include(p => p.Categoria)
-                    .Where(p => p.Activo && p.Stock > 0 
-                             && p.PrecioOferta != null 
-                             && p.OfertaInicio != null && p.OfertaFin != null 
-                             && p.OfertaInicio <= ahora && p.OfertaFin >= ahora)
-                    .OrderBy(p => p.PrecioOferta)
-                    .Take(6) // Mostrar hasta 6 ofertas reales
+                    .Include(p => p.Campania)
+                    .Where(p => p.Activo && p.Stock > 0 && 
+                        (
+                            (p.PrecioOferta != null && p.OfertaInicio != null && p.OfertaFin != null && p.OfertaInicio <= ahora && p.OfertaFin >= ahora) 
+                            || 
+                            (p.CampaniaId != null && p.Campania.Activa && 
+                                (p.Campania.FechaInicio == null || p.Campania.FechaInicio <= ahora) && 
+                                (p.Campania.FechaFin == null || p.Campania.FechaFin >= ahora))
+                        ))
+                    .OrderByDescending(p => p.ProductoId)
+                    .Take(6)
                     .ToList();
 
                 return View(ofertas);

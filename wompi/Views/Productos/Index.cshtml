@@ -1,4 +1,4 @@
-﻿@model IEnumerable<wompi.Models.Producto>
+@model IEnumerable<wompi.Models.Producto>
 @{
     ViewBag.Title = "Gestion de Productos";
     
@@ -164,9 +164,7 @@
                                     <a href="@Url.Action("Edit", "Productos", new { id = p.ProductoId })" class="btn btn-warning btn-sm" style="background: #fffbeb; border: 1px solid #fcd34d; color: #d97706; font-weight: 700; border-radius: 8px; padding: 5px 12px; transition: all 0.2s;" title="Editar producto">
                                         <span class="glyphicon glyphicon-pencil"></span> Editar
                                     </a>
-                                    <a href="@Url.Action("Delete", "Productos", new { id = p.ProductoId })" class="btn btn-danger btn-sm" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-weight: 700; border-radius: 8px; padding: 5px 12px; transition: all 0.2s;" title="Eliminar producto">
-                                        <span class="glyphicon glyphicon-triash"></span> Eliminar
-                                    </a>
+
                                 </div>
                             </td>
                         </tr>

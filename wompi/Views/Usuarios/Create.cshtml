@@ -1,0 +1,89 @@
+@model wompi.Models.Usuario
+@{
+    ViewBag.Title = "Nuevo Usuario";
+}
+
+<div id="shopwrapper" style="max-width: 800px; margin-top: 20px;">
+    
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title" style="color: #1e293b; font-weight: 800;">
+                <span class="glyphicon glyphicon-plus-sign" style="color: #3b82f6;"></span>
+                Crear Usuario
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0; color: #64748b;">Registra un nuevo administrador o cliente</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Index", "Usuarios")" class="btn btn-default" style="background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b; font-weight: 600; border-radius: 12px; height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 20px;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver a la lista
+            </a>
+        </div>
+    </div>
+
+    <div class="product-card" style="background: #fff; border: 1px solid #eee; padding: 30px; border-radius: 20px;">
+        @using (Html.BeginForm()) 
+        {
+            @Html.AntiForgeryToken()
+            
+            <div class="form-horizontal">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    @Html.LabelFor(model => model.NombreUsuario, htmlAttributes: new { @class = "control-label col-md-3", style="font-weight: 700; color: #334155;" })
+                    <div class="col-md-9">
+                        @Html.EditorFor(model => model.NombreUsuario, new { htmlAttributes = new { @class = "form-control", style="border-radius: 8px; border: 1px solid #cbd5e1; padding: 10px 15px; height: auto;" } })
+                        @Html.ValidationMessageFor(model => model.NombreUsuario, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-3", style="font-weight: 700; color: #334155;" })
+                    <div class="col-md-9">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", type="email", style="border-radius: 8px; border: 1px solid #cbd5e1; padding: 10px 15px; height: auto;" } })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    @Html.LabelFor(model => model.PasswordHash, "Contrasena", htmlAttributes: new { @class = "control-label col-md-3", style="font-weight: 700; color: #334155;" })
+                    <div class="col-md-9">
+                        @Html.EditorFor(model => model.PasswordHash, new { htmlAttributes = new { @class = "form-control", type="password", style="border-radius: 8px; border: 1px solid #cbd5e1; padding: 10px 15px; height: auto;" } })
+                        @Html.ValidationMessageFor(model => model.PasswordHash, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    @Html.LabelFor(model => model.RolId, "Rol", htmlAttributes: new { @class = "control-label col-md-3", style="font-weight: 700; color: #334155;" })
+                    <div class="col-md-9">
+                        @Html.DropDownList("RolId", null, htmlAttributes: new { @class = "form-control", style="border-radius: 8px; border: 1px solid #cbd5e1; height: 42px;" })
+                        @Html.ValidationMessageFor(model => model.RolId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 30px;">
+                    @Html.LabelFor(model => model.Activo, htmlAttributes: new { @class = "control-label col-md-3", style="font-weight: 700; color: #334155;" })
+                    <div class="col-md-9">
+                        <div class="checkbox" style="padding-top: 7px;">
+                            <label>
+                                @Html.EditorFor(model => model.Activo) Activar este usuario de inmediato
+                            </label>
+                            @Html.ValidationMessageFor(model => model.Activo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-3 col-md-9">
+                        <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; font-weight: 700; border-radius: 12px; height: 42px; padding: 0 30px; font-size: 15px;">
+                            <span class="glyphicon glyphicon-floppy-disk" style="margin-right: 5px;"></span> Guardar Usuario
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

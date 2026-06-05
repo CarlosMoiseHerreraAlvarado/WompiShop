@@ -1,0 +1,90 @@
+@model IEnumerable<wompi.Models.Usuario>
+@{
+    ViewBag.Title = "Usuarios";
+}
+
+<div id="shopwrapper" style="max-width: 1200px; margin-top: 20px;">
+    
+    @* ===== HEADER ACCIONES ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title" style="color: #1e293b; font-weight: 800;">
+                <span class="glyphicon glyphicon-user" style="color: #3b82f6;"></span>
+                Mantenimiento de Usuarios
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0; color: #64748b;">Administracion de cuentas de acceso al sistema</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Create", "Usuarios")" class="btn btn-primary" style="background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; color: #fff; font-weight: 700; border-radius: 12px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; transition: all 0.25s ease;">
+                <span class="glyphicon glyphicon-plus"></span> Nuevo Usuario
+            </a>
+        </div>
+    </div>
+
+    @* ===== TABLA FLAT DESIGN ===== *@
+    <div class="product-card" style="background: #fff; border: 1px solid #eee; padding: 25px; border-radius: 20px; height: auto;">
+        
+        <div class="table-responsive">
+            <table class="table table-hover" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th style="border-bottom: 2px solid #f1f5f9; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 15px;">Usuario</th>
+                        <th style="border-bottom: 2px solid #f1f5f9; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 15px;">Correo</th>
+                        <th style="border-bottom: 2px solid #f1f5f9; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 15px;">Rol</th>
+                        <th style="border-bottom: 2px solid #f1f5f9; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 15px; text-align: center;">Estado</th>
+                        <th style="border-bottom: 2px solid #f1f5f9; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 15px; text-align: right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model) {
+                        <tr style="transition: all 0.2s;">
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <div style="color: #1e293b; font-weight: 700; font-size: 15px;">@item.NombreUsuario</div>
+                                <div style="color: #94a3b8; font-size: 11px;">Registrado: @item.FechaCreacion.ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle; color: #64748b; font-size: 14px;">
+                                @item.Email
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle;">
+                                <span class="label label-default" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 6px; padding: 4px 8px; font-weight: 600;">
+                                    @(item.Rol?.Nombre ?? "Ninguno")
+                                </span>
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle; text-align: center;">
+                                @if (item.Activo)
+                                {
+                                    <div style="display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; padding: 6px 12px; border-radius: 20px;">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #10b981; display: inline-block;"></span>
+                                        <span style="color: #047857; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;">ACTIVO</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div style="display: inline-flex; align-items: center; gap: 6px; background: #fef2f2; padding: 6px 12px; border-radius: 20px;">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #ef4444; display: inline-block;"></span>
+                                        <span style="color: #b91c1c; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;">INACTIVO</span>
+                                    </div>
+                                }
+                            </td>
+                            <td style="padding: 15px; vertical-align: middle; text-align: right;">
+                                <a href="@Url.Action("Edit", "Usuarios", new { id = item.UsuarioId })" class="btn btn-default btn-sm" style="background: #f8fafc; border: 1px solid #e2e8f0; color: #333; border-radius: 8px; font-weight: 600; padding: 6px 12px; transition: all 0.2s;" title="Editar Usuario">
+                                    <span class="glyphicon glyphicon-pencil"></span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    
+                    @if(!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                <span class="glyphicon glyphicon-user" style="font-size: 40px; margin-bottom: 15px; opacity: 0.5; display: block;"></span>
+                                <h4 style="font-weight: 600; color: #64748b;">No hay usuarios registrados</h4>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

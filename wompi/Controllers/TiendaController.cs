@@ -74,18 +74,15 @@ namespace wompi.Controllers
             var productosOferta = _db.Productos
                 .Include(p => p.Categoria)
                 .Include(p => p.Campania)
-                .Where(p => p.Activo && p.Stock > 0 && p.PrecioOferta.HasValue)
-                .ToList()
-                .Where(p => 
-                    (p.CampaniaId != null && p.Campania != null && p.Campania.Activa &&
-                     p.Campania.FechaInicio.HasValue && p.Campania.FechaFin.HasValue &&
-                     p.Campania.FechaInicio <= ahora && p.Campania.FechaFin >= ahora) 
-                    ||
-                    ((p.CampaniaId == null || p.Campania == null || !p.Campania.Activa) && 
-                     p.OfertaInicio.HasValue && p.OfertaFin.HasValue &&
-                     p.OfertaInicio <= ahora && p.OfertaFin >= ahora)
-                )
-                .OrderBy(p => p.Nombre)
+                .Where(p => p.Activo && p.Stock > 0 && 
+                    (
+                        (p.PrecioOferta != null && p.OfertaInicio != null && p.OfertaFin != null && p.OfertaInicio <= ahora && p.OfertaFin >= ahora) 
+                        || 
+                        (p.CampaniaId != null && p.Campania.Activa && 
+                            (p.Campania.FechaInicio == null || p.Campania.FechaInicio <= ahora) && 
+                            (p.Campania.FechaFin == null || p.Campania.FechaFin >= ahora))
+                    ))
+                .OrderByDescending(p => p.ProductoId)
                 .ToList();
 
             return View(productosOferta);

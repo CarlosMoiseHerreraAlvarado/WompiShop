@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
@@ -41,6 +41,13 @@ namespace wompi.Controllers
         {
             if (ModelState.IsValid)
             {
+                bool existe = db.Categorias.Any(c => c.Nombre.ToLower() == categoria.Nombre.ToLower());
+                if (existe)
+                {
+                    ModelState.AddModelError("Nombre", "Ya existe una categoria con este nombre.");
+                    return View(categoria);
+                }
+
                 db.Categorias.Add(categoria);
                 db.SaveChanges();
                 return RedirectToAction("Index");
@@ -71,6 +78,13 @@ namespace wompi.Controllers
         {
             if (ModelState.IsValid)
             {
+                bool existe = db.Categorias.Any(c => c.Nombre.ToLower() == categoria.Nombre.ToLower() && c.CategoriaId != categoria.CategoriaId);
+                if (existe)
+                {
+                    ModelState.AddModelError("Nombre", "Ya existe otra categoria con este nombre.");
+                    return View(categoria);
+                }
+
                 db.Entry(categoria).State = EntityState.Modified;
                 db.SaveChanges();
                 return RedirectToAction("Index");
@@ -100,15 +114,8 @@ namespace wompi.Controllers
         {
             Categoria categoria = db.Categorias.Find(id);
             
-            // Verificar si tiene productos asignados
-            var countProductos = db.Productos.Count(p => p.CategoriaId == id);
-            if (countProductos > 0)
-            {
-                TempData["ErrorDelete"] = $"No se puede eliminar la categoría '{categoria.Nombre}' porque tiene {countProductos} producto(s) asociado(s).";
-                return RedirectToAction("Delete", new { id = id });
-            }
-
-            db.Categorias.Remove(categoria);
+            categoria.Activa = false;
+            db.Entry(categoria).State = EntityState.Modified;
             db.SaveChanges();
             return RedirectToAction("Index");
         }

@@ -126,7 +126,8 @@ namespace wompi.Controllers
                 var p = _db.Productos.Find(id);
                 if (p != null)
                 {
-                    _db.Productos.Remove(p);
+                    p.Activo = false;
+                    _db.Entry(p).State = EntityState.Modified;
                     _db.SaveChanges();
                 }
                 return RedirectToAction("Index");
