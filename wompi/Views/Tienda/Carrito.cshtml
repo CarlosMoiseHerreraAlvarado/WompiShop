@@ -1,0 +1,143 @@
+﻿@{
+    ViewBag.Title = "Carrito de compras";
+}
+
+<div class="container" style="margin-top: 40px; margin-bottom: 60px; min-height: 500px;">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 style="color: var(--color-primary); font-weight: 800; margin-bottom: 30px;">Tu Bolsa de compras</h2>
+            
+            <div class="panel panel-default" style="border: none;  border-radius: var(--riadius-lg);">
+                <div class="panel-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="table" style="margin-bottom: 0;">
+                            <thead style="background-color: #f8fafc;">
+                                <tr>
+                                    <th style="padding: 15px 20px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 13px;">Producto</th>
+                                    <th style="padding: 15px 20px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 13px; text-align: right;">Precio Unitario</th>
+                                    <th style="padding: 15px 20px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 13px; text-align: center;">Cantidad</th>
+                                    <th style="padding: 15px 20px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 13px; text-align: right;">Subtotal</th>
+                                    <th style="padding: 15px 20px; width: 60px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartFullTableBody">
+                                <!-- Filas generiadas via JS -->
+                                <tr><td colspan="5" class="text-center" style="padding: 50px;">Cargando carrito...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel-footer" style="background-color: white; border-top: 2px solid #f1f5f9; padding: 25px 30px;">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-6">
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-default" style="font-weight: 600;">
+                                <span class="glyphicon glyphicon-arrow-left"></span> Seguir Compriando
+                            </a>
+                        </div>
+                        <div class="col-md-6 col-sm-6 text-right">
+                            <h3 style="margin: 0 0 15px 0; font-weight: 800; color: var(--text-main);">
+                                Total estaimado: <span id="cartFullTotal" style="color: var(--color-primary);">$0.00</span>
+                            </h3>
+                            <a href="@Url.Action("Checkout", "Tienda")" class="btn btn-success btn-lg" id="btnFullCheckout" style="font-weight: 700; padding: 12px 30px;">
+                                Proceder al Pago Seguro <span class="glyphicon glyphicon-lock"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            renderFullCart();
+        });
+
+        // esta funcion se sobrepone a changeQty de _Layout.cshtml paria recargar la tabla completa
+        function updateFullCartQty(id, delta) {
+            if (!globalCart[id]) return;
+            
+            globalCart[id].cantidad += delta;
+            
+            if (globalCart[id].cantidad <= 0) {
+                delete globalCart[id];
+            } else if (globalCart[id].cantidad > globalCart[id].stock) {
+                globalCart[id].cantidad = globalCart[id].stock;
+                showToast("Stock maximo alcanzado paria estae producto.");
+            }
+            
+            saveGlobalCart();      // Guarda en localStorage (logica en _Layout.cshtml)
+            renderGlobalCart();    // Actualiza el dropdown badge (logica en _Layout.cshtml)
+            renderFullCart();      // Actualiza esta tabla
+        }
+
+        function removeFullCartItem(id) {
+            if (globalCart[id]) {
+                delete globalCart[id];
+                saveGlobalCart();
+                renderGlobalCart();
+                renderFullCart();
+            }
+        }
+
+        function renderFullCart() {
+            var ids = Object.keys(globalCart);
+            var tbody = document.getElementById('cartFullTableBody');
+            var totalDisplay = document.getElementById('cartFullTotal');
+            var btnCheckout = document.getElementById('btnFullCheckout');
+            var total = 0;
+
+            if (!ids.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="padding: 60px 20px;"><div style="font-size: 40px; color: #cbd5e1; margin-bottom: 20px;"><span class="glyphicon glyphicon-shopping-cart"></span></div><h4 style="color: #64748b; margin-bottom: 20px;">Tu bolsa de compras esta vacia</h4><a href="@Url.Action("Index", "Home")" class="btn btn-primary">Descubrir Productos</a></td></tr>';
+                totalDisplay.textContent = '$0.00';
+                btnCheckout.setAttribute('disabled', 'disabled');
+                btnCheckout.style.pointerEvents = 'none';
+                return;
+            }
+
+            var html = '';
+            ids.forEach(function(id) {
+                var it = globalCart[id];
+                var sub = it.precio * it.cantidad;
+                total += sub;
+                
+                var imgHtml = it.imagenUrl ? '<img src="' + it.imagenUrl + '" alt="' + it.nombre + '" style="width: 80px; height: 80px; object-fit: contain; border-radius: 6px; border: 1px solid #e2e8f0; margin-right: 20px; background: white; padding: 4px;" />' : '<div style="width: 80px; height: 80px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-right: 20px; display: flex; align-items: center; justify-content: center; color: #cbd5e1;"><span class="glyphicon glyphicon-picture" style="font-size: 24px;"></span></div>';
+                
+                html += '<tr>' +
+                            '<td style="padding: 20px; vertical-align: middle; display: flex; align-items: center;">' +
+                                imgHtml +
+                                '<div>' +
+                                    '<strong style="font-size: 15px; color: var(--text-main);">' + it.nombre + '</strong>' +
+                                    '<div class="text-muted" style="font-size: 12px; margin-top: 4px;">Stock disp: ' + it.stock + '</div>' +
+                                '</div>' +
+                            '</td>' +
+                            '<td style="padding: 20px; vertical-align: middle; text-align: right; font-weight: 500;">$' + it.precio.toFixed(2) + '</td>' +
+                            '<td style="padding: 20px; vertical-align: middle; text-align: center;">' +
+                                '<div style="display: inline-flex; align-items: center; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0; overflow: hidden;">' +
+                                    '<button onclick="updateFullCartQty(' + id + ',-1)" style="border: none; background: transparent; padding: 6px 12px; font-weight: bold; color: #64748b; cursor: pointer; transition: background 0.2s;">-</button>' +
+                                    '<span style="padding: 6px 12px; font-weight: bold; min-width: 40px; text-align: center; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; background: white;">' + it.cantidad + '</span>' +
+                                    '<button onclick="updateFullCartQty(' + id + ',1)" style="border: none; background: transparent; padding: 6px 12px; font-weight: bold; color: #64748b; cursor: pointer; transition: background 0.2s;">+</button>' +
+                                '</div>' +
+                            '</td>' +
+                            '<td style="padding: 20px; vertical-align: middle; text-align: right; font-weight: 700; color: var(--text-main); font-size: 16px;">$' + sub.toFixed(2) + '</td>' +
+                            '<td style="padding: 20px; vertical-align: middle; text-align: center;">' +
+                                '<button onclick="removeFullCartItem(' + id + ')" class="btn btn-sm btn-danger" title="Eliminar producto" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;"><span class="glyphicon glyphicon-triash"></span></button>' +
+                            '</td>' +
+                        '</tr>';
+            });
+
+            tbody.innerHTML = html;
+            totalDisplay.textContent = '$' + total.toFixed(2);
+            btnCheckout.removeAttribute('disabled');
+            btnCheckout.style.pointerEvents = 'auto';
+        }
+    </script>
+}
+
+
+
+
+
+

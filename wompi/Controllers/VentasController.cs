@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
@@ -10,29 +11,40 @@ using wompi.Services;
 
 namespace wompi.Controllers
 {
+    [wompi.Filters.Autenticado]
     public class VentasController : Controller
     {
-        private readonly VentaRepository _ventaRepo = new VentaRepository();
-        private readonly ClienteRepository _clienteRepo = new ClienteRepository();
-        private readonly ProductoRepository _productoRepo = new ProductoRepository();
+        private VentasDbContext _db = new VentasDbContext();
         private readonly WompiService _wompi = new WompiService();
 
         // GET: Ventas
-        public ActionResult Index() => View(_ventaRepo.GetAll());
+        public ActionResult Index()
+        {
+            var ventas = _db.Ventas
+                .Include(v => v.Cliente)
+                .OrderByDescending(v => v.FechaVenta)
+                .ToList();
+            return View(ventas);
+        }
 
         // GET: Ventas/Details/5
         public ActionResult Details(int? id)
         {
             if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            var v = _ventaRepo.GetById(id.Value);
+            var v = _db.Ventas
+                .Include(x => x.Cliente)
+                .Include(x => x.Detalles.Select(d => d.Producto))
+                .Include(x => x.DatosFiscales)
+                .Include(x => x.FacturasElectronicas)
+                .FirstOrDefault(x => x.VentaId == id.Value);
             return v == null ? HttpNotFound() : (ActionResult)View(v);
         }
 
         // GET: Ventas/Create
         public ActionResult Create()
         {
-            ViewBag.Clientes = new SelectList(_clienteRepo.GetAll(), "ClienteId", "Nombre");
-            ViewBag.Productos = _productoRepo.GetAll().ToList();
+            ViewBag.Clientes = new SelectList(_db.Clientes.OrderBy(c => c.Nombre).ToList(), "ClienteId", "Nombre");
+            ViewBag.Productos = _db.Productos.Where(p => p.Activo && p.Stock > 0).OrderBy(p => p.Nombre).ToList();
             return View(new Venta());
         }
 
@@ -40,43 +52,52 @@ namespace wompi.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Create(Venta venta, int[] ProductoIds, int[] Cantidades)
         {
-            venta.Detalle = new List<VentaDetalleItem>();
+            venta.Detalles = new List<VentaDetalle>();
 
             if (ProductoIds != null)
             {
                 for (int i = 0; i < ProductoIds.Length; i++)
                 {
-                    var prod = _productoRepo.GetById(ProductoIds[i]);
-                    if (prod != null && Cantidades[i] > 0)
-                        venta.Detalle.Add(new VentaDetalleItem
+                    if (Cantidades[i] > 0)
+                    {
+                        var prodId = ProductoIds[i];
+                        var prod = _db.Productos.Find(prodId);
+                        if (prod != null)
                         {
-                            ProductoId = prod.ProductoId,
-                            PrecioUnitario = prod.Precio,
-                            Cantidad = Cantidades[i]
-                        });
+                            venta.Detalles.Add(new VentaDetalle
+                            {
+                                ProductoId = prod.ProductoId,
+                                PrecioUnitario = prod.Precio,
+                                Cantidad = Cantidades[i]
+                            });
+                        }
+                    }
                 }
             }
 
-            venta.Total = venta.Detalle.Sum(d => d.Subtotal);
+            venta.Total = venta.Detalles.Sum(d => d.Cantidad * d.PrecioUnitario);
+            venta.FechaVenta = DateTime.Now;
+            venta.estado = "Pendiente";
 
-            if (!ModelState.IsValid || !venta.Detalle.Any())
+            if (!ModelState.IsValid || !venta.Detalles.Any())
             {
-                ModelState.AddModelError("", "Debe agregar al menos un producto.");
-                ViewBag.Clientes = new SelectList(_clienteRepo.GetAll(), "ClienteId", "Nombre");
-                ViewBag.Productos = _productoRepo.GetAll().ToList();
+                ModelState.AddModelError("", "Debe seleccionar un cliente y agregar al menos un producto con cantidad v�lida.");
+                ViewBag.Clientes = new SelectList(_db.Clientes.OrderBy(c => c.Nombre).ToList(), "ClienteId", "Nombre", venta.ClienteId);
+                ViewBag.Productos = _db.Productos.Where(p => p.Activo && p.Stock > 0).OrderBy(p => p.Nombre).ToList();
                 return View(venta);
             }
 
             try
             {
-                _ventaRepo.Insert(venta);
+                _db.Ventas.Add(venta);
+                _db.SaveChanges();
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", "Error al guardar: " + ex.Message);
-                ViewBag.Clientes = new SelectList(_clienteRepo.GetAll(), "ClienteId", "Nombre");
-                ViewBag.Productos = _productoRepo.GetAll().ToList();
+                ModelState.AddModelError("", "Error al guardar la venta: " + ex.Message);
+                ViewBag.Clientes = new SelectList(_db.Clientes.OrderBy(c => c.Nombre).ToList(), "ClienteId", "Nombre", venta.ClienteId);
+                ViewBag.Productos = _db.Productos.Where(p => p.Activo && p.Stock > 0).OrderBy(p => p.Nombre).ToList();
                 return View(venta);
             }
         }
@@ -85,33 +106,48 @@ namespace wompi.Controllers
         public ActionResult Delete(int? id)
         {
             if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            var v = _ventaRepo.GetById(id.Value);
+            var v = _db.Ventas
+                .Include(x => x.Cliente)
+                .Include(x => x.Detalles.Select(d => d.Producto))
+                .FirstOrDefault(x => x.VentaId == id.Value);
             return v == null ? HttpNotFound() : (ActionResult)View(v);
         }
 
+        // POST: Ventas/Delete/5
         [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
             try
             {
-                _ventaRepo.Delete(id);
+                var v = _db.Ventas.Include(x => x.Detalles).FirstOrDefault(x => x.VentaId == id);
+                if (v != null)
+                {
+                    // Remover Detalles primero
+                    _db.VentaDetalles.RemoveRange(v.Detalles);
+                    _db.Ventas.Remove(v);
+                    _db.SaveChanges();
+                }
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", "Error al eliminar: " + ex.Message);
-                return View("Delete", _ventaRepo.GetById(id));
+                ModelState.AddModelError("", "Error al eliminar la venta: " + ex.Message);
+                var v = _db.Ventas
+                    .Include(x => x.Cliente)
+                    .Include(x => x.Detalles.Select(d => d.Producto))
+                    .FirstOrDefault(x => x.VentaId == id);
+                return View("Delete", v);
             }
         }
 
         // =============================================
         // POST: Ventas/Pagar/5
-        // Genera el enlace Wompi y redirige al cliente
+        // Generia el enlace Wompi y redirige al cliente
         // =============================================
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<ActionResult> Pagar(int id)
         {
-            var venta = _ventaRepo.GetById(id);
+            var venta = _db.Ventas.Include(v => v.Cliente).FirstOrDefault(v => v.VentaId == id);
             if (venta == null) return HttpNotFound();
 
             try
@@ -122,18 +158,20 @@ namespace wompi.Controllers
                 var resp = await _wompi.CrearEnlacePagoAsync(
                     identificadorComercio: $"VENTA-{venta.VentaId}",
                     monto: venta.Total,
-                    nombreProducto: $"Venta #{venta.VentaId} - {venta.ClienteNombre}",
+                    nombreProducto: $"Venta #{venta.VentaId} - {venta.Cliente.Nombre}",
                     urlRedirect: urlRetorno
                 );
 
-                _ventaRepo.GuardarEnlaceWompi(
-                    venta.VentaId, resp.IdEnlace, resp.UrlEnlace, resp.UrlQrCodeEnlace);
+                venta.WompiIdEnlace = resp.IdEnlace;
+                venta.WompiUrlEnlace = resp.UrlEnlace;
+                venta.WompiUrlQr = resp.UrlQrCodeEnlace;
+                _db.SaveChanges();
 
                 return Redirect(resp.UrlEnlace);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Error al generar pago: " + ex.Message;
+                TempData["Error"] = "Error al Generar pago: " + ex.Message;
                 return RedirectToAction("Details", new { id });
             }
         }
@@ -144,11 +182,47 @@ namespace wompi.Controllers
         // =============================================
         public ActionResult PagoResultado(int id, bool? esAprobada, string idTransaccion)
         {
-            if (esAprobada.HasValue && !string.IsNullOrEmpty(idTransaccion))
-                _ventaRepo.ActualizarEstadoPago(id, idTransaccion, esAprobada.Value);
+            var venta = _db.Ventas
+                .Include(v => v.Cliente)
+                .Include(v => v.Detalles.Select(d => d.Producto))
+                .FirstOrDefault(v => v.VentaId == id);
+            
+            if (venta == null) return HttpNotFound();
 
-            var venta = _ventaRepo.GetById(id);
+            if (esAprobada.HasValue && !string.IsNullOrEmpty(idTransaccion) && venta.estado == "Pendiente")
+            {
+                venta.WompiIdTransaccion = idTransaccion;
+                venta.WompiEsAprobada = esAprobada.Value;
+                venta.estado = esAprobada.Value ? "Pagada" : "Cancelada";
+
+                if (esAprobada.Value)
+                {
+                    // Descontar stock
+                    foreach (var det in venta.Detalles)
+                    {
+                        var prod = _db.Productos.Find(det.ProductoId);
+                        if (prod != null)
+                        {
+                            prod.Stock = Math.Max(0, prod.Stock - det.Cantidad);
+                        }
+                    }
+                }
+                _db.SaveChanges();
+            }
+
             return View(venta);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }
+
+
+

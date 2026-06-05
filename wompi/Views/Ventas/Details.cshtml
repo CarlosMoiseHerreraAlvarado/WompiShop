@@ -2,106 +2,185 @@
 @{
     ViewBag.Title = "Detalle de Venta";
 }
-<h2>Venta #@Model.VentaId</h2>
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-
-<div class="panel panel-default">
-    <div class="panel-heading"><strong>Encabezado</strong></div>
-    <div class="panel-body">
-        <dl class="dl-horizontal">
-            <dt>Cliente</dt>
-            <dd>@Model.ClienteNombre</dd>
-            <dt>Fecha</dt>
-            <dd>@Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")</dd>
-            <dt>Total</dt>
-            <dd><strong>$ @Model.Total.ToString("N2")</strong></dd>
-            <dt>Estado</dt>
-            <dd>
-                @if (Model.Estado == "Pagada")
-                {<span class="label label-success">Pagada</span> }
-                else if (Model.Estado == "Cancelada")
-                { <span class="label label-danger">Cancelada</span> }
-                else
-                { <span class="label label-warning">Pendiente</span>}
-            </dd>
-        </dl>
-    </div>
-</div>
-
-<h4>Productos</h4>
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Producto</th>
-            <th>Precio Unit.</th>
-            <th>Cantidad</th>
-            <th>Subtotal</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var d in Model.Detalle)
-        {
-            <tr>
-                <td>@d.ProductoNombre</td>
-                <td>$ @d.PrecioUnitario.ToString("N2")</td>
-                <td>@d.Cantidad</td>
-                <td>$ @d.Subtotal.ToString("N2")</td>
-            </tr>
-        }
-    </tbody>
-    <tfoot>
-        <tr>
-            <td colspan="3" class="text-right"><strong>TOTAL</strong></td>
-            <td><strong>$ @Model.Total.ToString("N2")</strong></td>
-        </tr>
-    </tfoot>
-</table>
-
-@if (!string.IsNullOrEmpty(Model.WompiUrlEnlace))
-{
-    <div class="panel panel-info">
-        <div class="panel-heading"><strong>Pago Wompi</strong></div>
-        <div class="panel-body">
-            <p>
-                <strong>URL:</strong>
-                <a href="@Model.WompiUrlEnlace" target="_blank">@Model.WompiUrlEnlace</a>
-            </p>
-            @if (!string.IsNullOrEmpty(Model.WompiUrlQr))
-            {
-                <p><strong>QR:</strong></p>
-                <img src="@Model.WompiUrlQr" alt="QR Pago" style="max-width:180px;" />
-            }
-            @if (!string.IsNullOrEmpty(Model.WompiIdTransaccion))
-            {
-                <p><strong>ID Transacción:</strong> @Model.WompiIdTransaccion</p>
-                <p>
-                    <strong>Resultado:</strong>
-                    @if (Model.WompiEsAprobada == true)
-                    {<span class="label label-success">Aprobado</span> }
-                    else
-                    { <span class="label label-danger">No aprobado</span>}
-                </p>
-            }
+<div id="shopwrapper" style="max-width: 800px; margin-top: 20px;">
+    
+    @* ===== HEADER ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title">
+                <span class="glyphicon glyphicon-list-alt" style="color: var(--color-primary);"></span>
+                Comprobante de Venta #@Model.VentaId
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0;">Resumen fiscal de la Transacción y estado del cobro virtual</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Index", "Ventas")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver
+            </a>
         </div>
     </div>
-}
 
-<div style="margin-top:15px">
-    @if (Model.Estado == "Pendiente")
+    @* ===== ERRORES ===== *@
+    @if (TempData["Error"] != null)
     {
-        using (Html.BeginForm("Pagar", "Ventas", new { id = Model.VentaId },
-            FormMethod.Post, new { style = "display:inline" }))
-        {
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-success btn-lg"
-                    onclick="return confirm('¿Proceder al pago con Wompi?')">
-                💳 Pagar con Wompi — $ @Model.Total.ToString("N2")
-            </button>
-        }
+        <div class="alert alert-danger" style="border-radius: 16px; margin-bottom: 25px;  display: flex; align-items: center; gap: 10px;">
+            <span class="glyphicon glyphicon-exclamation-sign" style="font-size: 18px;"></span>
+            <strong>Error: </strong> @TempData["Error"]
+        </div>
     }
-    @Html.ActionLink("Volver", "Index", null, new { @class = "btn btn-default" })
+
+    @* ===== TARJETA PRINCIPAL DEL COMPROBANTE ===== *@
+    <div class="product-card" style="padding: 30px; backdrop-filter: var(--glass-blur); border-radius: 20px; height: auto; margin-bottom: 25px;">
+        
+        <div class="row" style="border-bottom: 1px dashed var(--border-color); padding-bottom: 20px; margin-bottom: 25px;">
+            <div class="col-sm-6" style="margin-bottom: 15px;">
+                <h5 style="margin: 0; color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Receptor de Factura</h5>
+                <h4 style="margin: 5px 0 0 0; color: #fff; font-weight: 700;">@Model.Cliente.Nombre</h4>
+                <p style="margin: 5px 0 0 0; font-size: 13px; color: var(--text-muted);">
+                    <span class="glyphicon glyphicon-calendar" style="font-size: 11px; margin-right: 5px;"></span>
+                    @Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")
+                </p>
+            </div>
+            <div class="col-sm-6 text-right" style="margin-bottom: 15px;">
+                <h5 style="margin: 0; color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">estado de Operiación</h5>
+                <div style="margin-top: 8px;">
+                    @if (Model.estado == "Pagada")
+                    {
+                        <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--color-success); font-weight: 700; font-size: 13px; background: rgba(52, 211, 153, 0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(52, 211, 153, 0.2);">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-success);  display: inline-block;"></span>
+                            Transacción Pagada
+                        </span>
+                    }
+                    else if (Model.estado == "Cancelada")
+                    {
+                        <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--color-danger); font-weight: 700; font-size: 13px; background: rgba(248, 113, 113, 0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(248, 113, 113, 0.2);">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-danger);  display: inline-block;"></span>
+                            Transacción Cancelada
+                        </span>
+                    }
+                    else
+                    {
+                        <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--color-warning); font-weight: 700; font-size: 13px; background: rgba(251, 191, 36, 0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(251, 191, 36, 0.2);">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-warning);  display: inline-block;"></span>
+                            Pago Pendiente
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ===== TABLA ARTÍCULOS ===== *@
+        <h4 style="margin-top: 0; margin-bottom: 15px; color: #fff; font-family: var(--font-accent); font-weight: 800; font-size: 15px;">
+            Artículos Compriados
+        </h4>
+        <div class="table-responsive" style="margin-bottom: 25px;">
+            <table class="table" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th>Descripción del Producto</th>
+                        <th style="text-align: right; width: 130px;">Precio Unitario</th>
+                        <th style="text-align: center; width: 100px;">Cantidad</th>
+                        <th style="text-align: right; width: 130px;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Detalles)
+                    {
+                        <tr>
+                            <td style="color: #fff; font-weight: 700;">@d.Producto.Nombre</td>
+                            <td style="text-align: right; color: var(--text-muted);">$ @d.PrecioUnitario.ToString("N2")</td>
+                            <td style="text-align: center; color: #fff; font-weight: 700;">@d.Cantidad</td>
+                            <td style="text-align: right; color: #fff; font-weight: 700; font-family: var(--font-accent);">$ @d.Subtotal.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr style="background: rgba(255, 255, 255, 0.01);">
+                        <td colspan="3" style="text-align: right; border-top: 2px solid var(--border-color) !important; padding: 15px !important; color: var(--text-muted); font-size: 13px; text-transform: uppercase; font-weight: 700;">Total a Pagar</td>
+                        <td style="text-align: right; border-top: 2px solid var(--border-color) !important; padding: 15px !important; color: #fff; font-weight: 800; font-family: var(--font-accent); font-size: 18px;">$ @Model.Total.ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        @* ===== SECCIÓN PASARELA WOMPI ===== *@
+        @if (!string.IsNullOrEmpty(Model.WompiUrlEnlace))
+        {
+            <div style="background: rgba(34, 211, 238, 0.03); border: 1px solid rgba(34, 211, 238, 0.2); border-radius: 16px; padding: 25px; margin-top: 15px;">
+                <h4 style="margin-top: 0; margin-bottom: 20px; color: var(--color-secondary); font-family: var(--font-accent); font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 15px;">
+                    <span class="glyphicon glyphicon-credit-card"></span>
+                    Información de Transacción - Wompi
+                </h4>
+                
+                <div class="row">
+                    <div class="col-sm-7" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Enlace de Pago</span>
+                            <a href="@Model.WompiUrlEnlace" target="_blank" class="btn btn-sm btn-info" style="background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3); color: var(--color-secondary); font-weight: 700; border-radius: 6px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                                <span class="glyphicon glyphicon-new-window"></span> Ir a la pasarela de Wompi
+                            </a>
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(Model.WompiIdTransaccion))
+                        {
+                            <div>
+                                <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Identificador de Transacción</span>
+                                <code style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--color-secondary); padding: 4px 8px; border-radius: 6px; font-size: 13px;">@Model.WompiIdTransaccion</code>
+                            </div>
+                            
+                            <div>
+                                <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Verificación Wompi</span>
+                                @if (Model.WompiEsAprobada == true)
+                                {
+                                    <span class="label label-success" style="background: rgba(52, 211, 153, 0.15); color: var(--color-success); border: 1px solid rgba(52, 211, 153, 0.3); padding: 5px 12px; border-radius: 6px; font-size: 11px; display: inline-block;">Aprobada</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger" style="background: rgba(248, 113, 113, 0.15); color: var(--color-danger); border: 1px solid rgba(248, 113, 113, 0.3); padding: 5px 12px; border-radius: 6px; font-size: 11px; display: inline-block;">Denegada / Fallida</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.WompiUrlQr))
+                    {
+                        <div class="col-sm-5 text-center" style="border-left: 1px solid rgba(34, 211, 238, 0.15); min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 8px;">Código QR de Pago</span>
+                            <div style="background: #fff; padding: 10px; border-radius: 12px;  display: inline-block; transition: transform 0.25s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <img src="@Model.WompiUrlQr" alt="QR Pago Wompi" style="width: 140px; height: 140px; object-fit: contain; display: block;" />
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <hr style="border-color: var(--border-color); margin: 25px 0;" />
+
+        @* ===== PANEL ACCIONES INFERIOR ===== *@
+        <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center;">
+            <a href="@Url.Action("Index", "Ventas")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 25px; transition: all 0.2s; font-weight: 600; margin: 0;">
+                Volver
+            </a>
+            
+            @if (Model.estado == "Pendiente")
+            {
+                using (Html.BeginForm("Pagar", "Ventas", new { id = Model.VentaId }, FormMethod.Post, new { style = "display:inline; margin:0;" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success" style="background: linear-gradient(135deg, var(--color-success), #10b981); border-color: transparent; color: #fff; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px;  transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;" onclick="return confirm('�Proceder al pago de la venta por $@Model.Total.ToString("N2") con la pasarela Wompi?')">
+                        💳 Pagar con Wompi — $ @Model.Total.ToString("N2")
+                    </button>
+                }
+            }
+        </div>
+
+    </div>
+
 </div>
+
+
+
+
+

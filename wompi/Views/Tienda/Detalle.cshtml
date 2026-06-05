@@ -1,0 +1,435 @@
+@model wompi.Models.Producto
+
+@{
+    ViewBag.Title = Model.Nombre + " - Wompi Shop";
+    bool isOffer = false;
+    if (Model.Campania != null && Model.Campania.Activa && Model.Campania.FechaInicio.HasValue && Model.Campania.FechaFin.HasValue && Model.Campania.FechaInicio.Value <= DateTime.Now && Model.Campania.FechaFin.Value >= DateTime.Now) {
+        isOffer = Model.PrecioOferta.HasValue;
+    } else if (Model.PrecioOferta.HasValue && Model.OfertaInicio.HasValue && Model.OfertaFin.HasValue && Model.OfertaInicio.Value <= DateTime.Now && Model.OfertaFin.Value >= DateTime.Now) {
+        isOffer = true;
+    }
+    decimal displayPrice = isOffer ? Model.PrecioOferta.Value : Model.Precio;
+}
+
+<style>
+    /* Estilos base consistentes con la Tienda y el Glassmorphism */
+    :root {
+        --bg-card: rgba(255, 255, 255, 0.85);
+        --color-primary: #a855f7;
+        --color-primary-hover: #9333ea;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: rgba(226, 232, 240, 0.8);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .detalle-wrapper {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .breadcrumbs {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 30px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .breadcrumbs a {
+        color: var(--color-primary);
+        text-decoration: none;
+    }
+
+    .breadcrumbs a:hover {
+        text-decoration: underline;
+    }
+
+    .detalle-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        background: var(--bg-card);
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(15px);
+    }
+
+    @@media (max-width: 900px) {
+        .detalle-layout { grid-template-columns: 1fr; gap: 30px; }
+    }
+
+    /* Imagen */
+    .detalle-image-box {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        height: 100%;
+        min-height: 400px;
+    }
+
+    .detalle-image-box img {
+        max-width: 100%;
+        max-height: 450px;
+        object-fit: contain;
+    }
+
+    /* Info */
+    .detalle-info-box {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .detalle-brand {
+        display: inline-block;
+        background: rgba(168, 85, 247, 0.1);
+        color: var(--color-primary);
+        padding: 6px 15px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+        align-self: flex-start;
+    }
+
+    .detalle-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0 0 15px 0;
+        line-height: 1.2;
+    }
+
+    .detalle-sku {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 25px;
+    }
+
+    .detalle-price-box {
+        margin-bottom: 30px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 25px;
+    }
+
+    .detalle-price {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--color-primary);
+        line-height: 1;
+    }
+
+    .detalle-old-price {
+        text-decoration: line-through;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    /* Stock Box */
+    .stock-box {
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stock-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #10b981; /* Verde exito */
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+
+    .stock-dot {
+        width: 12px;
+        height: 12px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .stock-locations {
+        display: flex;
+        gap: 20px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .location-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Actions */
+    .detalle-actions {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .qty-selector {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        height: 54px;
+        padding: 0 5px;
+    }
+
+    .qty-btn {
+        width: 40px;
+        height: 44px;
+        background: transparent;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-main);
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: color 0.2s;
+    }
+
+    .qty-btn:hover { color: var(--color-primary); }
+
+    .qty-input {
+        width: 50px;
+        text-align: center;
+        border: none;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-main);
+        background: transparent;
+    }
+
+    .btn-add-main {
+        flex-grow: 1;
+        height: 54px;
+        background: var(--color-primary);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-add-main:hover {
+        background: var(--color-primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+    }
+    
+    .btn-add-main.added {
+        background: #10b981;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .detalle-description {
+        color: var(--text-muted);
+        line-height: 1.8;
+        font-size: 1.05rem;
+    }
+</style>
+
+<div class="detalle-wrapper">
+    <div class="breadcrumbs">
+        <a href="@Url.Action("Index", "Home")">INICIO</a> > 
+        <a href="@Url.Action("Index", "Tienda", new { categoriaId = Model.CategoriaId })">@(Model.Categoria?.Nombre?.ToUpper() ?? "GENERAL")</a> > 
+        <span style="color: var(--text-main);">@Model.Nombre.ToUpper()</span>
+    </div>
+
+    <div class="detalle-layout">
+        <div class="detalle-image-box">
+            @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+            {
+                <img src="@Model.ImagenUrl" alt="@Model.Nombre" />
+            }
+            else
+            {
+                <span class="glyphicon glyphicon-gift" style="font-size: 100px; color: #e2e8f0;"></span>
+            }
+        </div>
+
+        <div class="detalle-info-box">
+            <span class="detalle-brand">@(Model.Categoria?.Nombre ?? "General")</span>
+            <h1 class="detalle-title">@Model.Nombre</h1>
+
+            <div class="detalle-price-box">
+                @if (isOffer)
+                {
+                    <span class="detalle-old-price">$@Model.Precio.ToString("N2")</span>
+                }
+                <div class="detalle-price">$@displayPrice.ToString("N2")</div>
+            </div>
+
+            <div class="stock-box">
+                <div class="stock-status">
+                    <div class="stock-dot"></div>
+                    EN STOCK (Disponible en la tienda web)
+                </div>
+                <div class="stock-locations">
+                    <div class="location-item">
+                        <span class="glyphicon glyphicon-map-marker"></span> Sucursal Principal
+                    </div>
+                    <div class="location-item">
+                        <span class="glyphicon glyphicon-send"></span> Envio a Domicilio
+                    </div>
+                </div>
+            </div>
+
+            <div class="detalle-actions">
+                <div class="qty-selector">
+                    <button class="qty-btn" onclick="cambiarCantidadLocal(-1)">-</button>
+                    <input type="text" id="localQty" class="qty-input" value="1" readonly />
+                    <button class="qty-btn" onclick="cambiarCantidadLocal(1)">+</button>
+                </div>
+                
+                <button class="btn-add-main" 
+                        data-id="@Model.ProductoId"
+                        data-nombre="@Model.Nombre"
+                        data-precio="@displayPrice.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                        data-stock="@Model.Stock"
+                        onclick="agregarDesdeDetalle(this)">
+                    <span class="glyphicon glyphicon-shopping-cart"></span> Agregar al carrito
+                </button>
+            </div>
+
+            <div class="detalle-description">
+                <strong>Descripcion del producto:</strong><br/>
+                @Model.Descripcion
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var stockMaximo = parseInt("@Model.Stock");
+        var cantidadActual = 1;
+
+        function cambiarCantidadLocal(delta) {
+            cantidadActual += delta;
+            if (cantidadActual < 1) cantidadActual = 1;
+            if (cantidadActual > stockMaximo) {
+                cantidadActual = stockMaximo;
+                if (typeof showToast === 'function') {
+                    showToast("Solo hay " + stockMaximo + " unidades disponibles.");
+                }
+            }
+            document.getElementById('localQty').value = cantidadActual;
+        }
+
+        // Logica de carrito compartida con Index
+        var cart = {};
+
+        $(document).ready(function() {
+            try {
+                var storedCart = localStorage.getItem('wompishop_cart');
+                if (storedCart) {
+                    cart = JSON.parse(storedCart);
+                }
+            } catch (e) { }
+            actualizarCarritoGlobal();
+        });
+
+        function agregarDesdeDetalle(btn) {
+            var id = parseInt(btn.dataset.id);
+            var nombre = btn.dataset.nombre;
+            var precio = parseFloat(btn.dataset.precio);
+            var stock = parseInt(btn.dataset.stock);
+            var cantidadAAgregar = parseInt(document.getElementById('localQty').value);
+
+            if (!cart[id]) {
+                cart[id] = { id: id, nombre: nombre, precio: precio, cantidad: 0, stock: stock };
+            }
+
+            if (cart[id].cantidad + cantidadAAgregar <= stock) {
+                cart[id].cantidad += cantidadAAgregar;
+                
+                // Guardar en localStorage
+                localStorage.setItem('wompishop_cart', JSON.stringify(cart));
+                
+                // Actualizar UI del Navbar
+                actualizarCarritoGlobal();
+                
+                // Toast
+                if (typeof showToast === 'function') {
+                    showToast("Agregaste " + cantidadAAgregar + "x '" + nombre + "' a tu bolsa");
+                }
+
+                // Animacion boton
+                var $btn = $(btn);
+                var htmlOriginal = $btn.html();
+                $btn.addClass('added').html('<span class="glyphicon glyphicon-ok"></span> Agregado exitosamente');
+                
+                setTimeout(function() {
+                    $btn.removeClass('added').html(htmlOriginal);
+                    // Resetear selector de cantidad
+                    cantidadActual = 1;
+                    document.getElementById('localQty').value = 1;
+                }, 1500);
+
+            } else {
+                if (typeof showToast === 'function') {
+                    showToast("No puedes agregar mas. Stock disponible: " + stock + ".");
+                }
+            }
+        }
+
+        function actualizarCarritoGlobal() {
+            var ids = Object.keys(cart);
+            var total = 0;
+            var totalUnits = 0;
+            var html = '';
+
+            if (ids.length === 0) {
+                html = '<div class="text-center text-muted" style="padding: 20px 0;">Tu bolsa esta vacia</div>';
+            } else {
+                ids.forEach(function(id) {
+                    var it = cart[id];
+                    var sub = it.precio * it.cantidad;
+                    total += sub;
+                    totalUnits += it.cantidad;
+                    
+                    html += '<div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee;">' +
+                                '<div><strong>' + it.nombre + '</strong><br/><small class="text-muted">$' + it.precio.toFixed(2) + ' x ' + it.cantidad + '</small></div>' +
+                                '<div><strong>$' + sub.toFixed(2) + '</strong></div>' +
+                            '</div>';
+                });
+            }
+
+            var globalItems = document.getElementById('globalCartItems');
+            var globalTotal = document.getElementById('globalCartTotal');
+            var globalBadge = document.getElementById('globalCartCount');
+            
+            if (globalItems) globalItems.innerHTML = html;
+            if (globalTotal) globalTotal.textContent = '$' + total.toFixed(2);
+            if (globalBadge) globalBadge.textContent = totalUnits;
+        }
+    </script>
+}

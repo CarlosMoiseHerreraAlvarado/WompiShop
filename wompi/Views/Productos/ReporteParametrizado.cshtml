@@ -1,0 +1,80 @@
+﻿@{
+    ViewBag.Title = "Reporte parametrizado";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container" style="margin-top: 30px; margin-bottom: 50px;">
+    <h2><span class="glyphicon glyphicon-filter"></span> Reporte por Categoría</h2>
+    <hr />
+    
+    <div class="row well">
+        <div class="col-md-4">
+            <label class="control-label">Seleccione una Categoría:</label>
+            <select id="comboparametro" class="form-control">
+                <option value="">-- Todas las categorías --</option>
+            </select>
+        </div>
+        <div class="col-md-8" style="margin-top: 25px;">
+            <button id="btnIncrustar" class="btn btn-success">
+                <span class="glyphicon glyphicon-eye-open"></span> Generar Reporte
+            </button>
+            <button id="btnDescargar" class="btn btn-warning">
+                <span class="glyphicon glyphicon-download-alt"></span> Descargar PDF
+            </button>
+        </div>
+    </div>
+    
+    <div class="panel panel-default">
+        <div class="panel-body" style="padding: 0;">
+            <iframe id="reporteparam" style="width:100%; height:700px; border:none;" frameborder="0" scrolling="yes"></iframe>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // Cargar el combo de categorías vía AJAX
+            cargarCombo();
+            var combo = $("#comboparametro");
+
+            // BOTON INCRUSTAR
+            $("#btnIncrustar").on("click", function () {
+                // Permitimos que mande vacío paria ver todo, o filtre si hay selección
+                var item = combo.val();
+                var url = "@Url.Action("VerReporteparam", "Productos")?parametro=" + encodeURIComponent(item);
+                $("#reporteparam").attr("src", url);
+            });
+
+            // BOTON DESCARGAR
+            $("#btnDescargar").on("click", function () {
+                var item = combo.val();
+                var url = "@Url.Action("VerReporteparam", "Productos")?parametro=" + encodeURIComponent(item);
+                window.open(url);
+            });
+        });
+
+        // AJAX CALL PAria OBTENER CATEGORÍAS
+        function cargarCombo() {
+            $.ajax({
+                url: "@Url.Action("GetCategorias", "Productos")",
+                dataType: "JSON",
+                type: "GET"
+            }).done(function (resp) {
+                console.log("Categorías cargadas: ", resp);
+                var opciones = "";
+                for (var i = 0; i < resp.resultado.length; i++) {
+                    opciones += "<option value='" + resp.resultado[i] + "'>" + resp.resultado[i] + "</option>";
+                }
+                $("#comboparametro").append(opciones);
+            }).fail(function () {
+                console.error("Error al obtener categorías");
+                showToast("No se pudieron cargar las categorías.");
+            });
+        }
+    </script>
+}
+
+
+
+

@@ -36,7 +36,7 @@
                         <option value="@p.ProductoId"
                                 data-nombre="@p.Nombre"
                                 data-precio="@p.Precio.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">
-                            @p.Nombre — $@p.Precio.ToString("N2")
+                            @p.Nombre � $@p.Precio.ToString("N2")
                         </option>
                     }
                 </select>
@@ -90,7 +90,7 @@
             var cant = parseInt(document.getElementById('txtCantidad').value) || 0;
 
             if (!ddl.value || cant <= 0) {
-                alert('Seleccione un producto y una cantidad válida.');
+                showToast('Seleccione un producto y una cantidad valida.');
                 return;
             }
 
@@ -127,7 +127,7 @@
                     '<td>$ ' + f.precio.toFixed(2) + '</td>' +
                     '<td>' + f.cantidad + '</td>' +
                     '<td>$ ' + sub.toFixed(2) + '</td>' +
-                    '<td><button type="button" class="btn btn-danger btn-xs" onclick="eliminarFila(' + i + ')">✕</button></td>';
+                    '<td><button type="button" class="btn btn-danger btn-xs" onclick="eliminarFila(' + i + ')">?</button></td>';
                 tbody.appendChild(tr);
 
                 var i1 = document.createElement('input');
@@ -150,8 +150,10 @@
         document.getElementById('frmVenta').addEventListener('submit', function (e) {
             if (filas.length === 0) {
                 e.preventDefault();
-                alert('Debe agregar al menos un producto.');
+                showToast('Debe agregar al menos un producto.');
             }
         });
     </script>
 }
+
+

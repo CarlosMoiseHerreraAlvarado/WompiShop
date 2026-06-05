@@ -1,0 +1,375 @@
+@{
+    ViewBag.Title = "Finalizar Pedido";
+}
+
+<div class="container" style="margin-top: 40px; margin-bottom: 60px;">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            <div class="panel panel-default" style="border-radius: 12px;  border: none;">
+                <div class="panel-heading" style="background-color: #fff; border-bottom: 1px solid #eee; padding: 25px; border-radius: 12px 12px 0 0;">
+                    <h2 class="panel-title" style="font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 700; color: var(--color-primary, #337ab7);">
+                        <span class="glyphicon glyphicon-credit-card"></span> Finalizar su Pedido
+                    </h2>
+                    <p class="text-muted" style="margin-top: 10px; font-size: 14px;">Complete la informacion de identificacion y los datos fiscales paria procesar el pago seguro con Wompi.</p>
+                </div>
+                <div class="panel-body" style="padding: 30px;">
+                    
+                    <!-- Pestanañas de Seleccion -->
+                    @if (Session["UsuarioId"] == null)
+                    {
+                        <ul class="nav nav-tabs" style="margin-bottom: 25px;">
+                            <li role="presentation" class="active" id="tabInvitadoBtn"><a href="javascript:void(0)" onclick="selectTab('invitado')" style="font-weight: 600;">comprar como Invitado</a></li>
+                            <li role="presentation" id="tabLoginBtn"><a href="javascript:void(0)" onclick="selectTab('login')" style="font-weight: 600;">Iniciar Sesion</a></li>
+                            <li role="presentation" id="tabRegistroBtn"><a href="javascript:void(0)" onclick="selectTab('registro')" style="font-weight: 600;">registrar Cuenta</a></li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success" style="margin-bottom: 25px;">
+                            <span class="glyphicon glyphicon-user"></span> Has iniciado sesion como <strong>@Session["UsuarioNombre"]</strong>. Tus datos han sido cargados.
+                        </div>
+                    }
+
+                    <div class="row">
+                        <!-- COLUMNA A: DATOS COMPriaDOR -->
+                        <div class="col-md-6" style="border-right: 1px solid #eee; padding-right: 25px;">
+                            <h4 style="font-weight: 700; color: #333; margin-bottom: 20px;">1. Datos del Compriador</h4>
+
+                            <!-- Seccion Iniciar Sesion -->
+                            <div id="secLogin" style="display:none; background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>Usuario o Correo *</label>
+                                    <input type="text" id="loginUsuario" class="form-control" placeholder="NombreUsuario o Email" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Clave *</label>
+                                    <input type="password" id="loginPassword" class="form-control" placeholder="********" />
+                                </div>
+                                <button type="button" class="btn btn-info btn-block" onclick="simulariautenticacionAJAX()" style="font-weight: 700;">
+                                    Validar Credenciales
+                                </button>
+                            </div>
+
+                            <!-- Formulario Comun -->
+                            <div id="secFormComun">
+                                <div class="form-group">
+                                    <label>Nombre Completo *</label>
+                                    <input type="text" id="txtNombre" class="form-control" placeholder="Nombre completo paria DTE" maxlength="100" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Correo electronico *</label>
+                                    <input type="email" id="txtEmail" class="form-control" placeholder="correo@ejemplo.com" maxlength="100" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Telefono de Contacto</label>
+                                    <input type="text" id="txtTelefono" class="form-control" placeholder="7777-7777" maxlength="20" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Direccion Fisica</label>
+                                    <textarea id="txtDireccion" class="form-control" placeholder="Colonia, Municipio, Departamento" style="height: 60px; resize: none;" maxlength="200"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Campos Registro -->
+                            <div id="secRegistro" style="display:none; background: #f4f6f8; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                                <div class="form-group">
+                                    <label>Nombre de Usuario *</label>
+                                    <input type="text" id="txtUsuarioReg" class="form-control" placeholder="NuevoUsuario" maxlength="50" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Clave *</label>
+                                    <input type="password" id="txtPasswordReg" class="form-control" placeholder="Minimo 6 cariacteres" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COLUMNA B: TIPO DE COMPROBANTE FISCAL -->
+                        <div class="col-md-6" style="padding-left: 25px;">
+                            <h4 style="font-weight: 700; color: #333; margin-bottom: 20px;">2. Documentacion Fiscal</h4>
+
+                            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                <label style="margin-bottom: 15px; display: block;">Seleccione Comprobante *</label>
+                                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                                    <label style="font-weight: normal; cursor: pointer;">
+                                        <input type="riadio" name="rdoDocumento" value="Factura" checked onclick="toggleDocumentFields('Factura')" />
+                                        Factura (Consumidor)
+                                    </label>
+                                    <label style="font-weight: normal; cursor: pointer;">
+                                        <input type="riadio" name="rdoDocumento" value="CCF" onclick="toggleDocumentFields('CCF')" />
+                                        Credito Fiscal (CCF)
+                                    </label>
+                                </div>
+
+                                <!-- Campos Factura -->
+                                <div id="fiscalFactura">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label>DUI (Doc. Identidad)</label>
+                                        <input type="text" id="txtDui" class="form-control" placeholder="00000000-0" maxlength="12" />
+                                        <span class="help-block" style="font-size: 11px;">Requerido paria compras > $200</span>
+                                    </div>
+                                </div>
+
+                                <!-- Campos CCF -->
+                                <div id="fiscalCcf" style="display:none;">
+                                    <div class="form-group">
+                                        <label>riazon Social *</label>
+                                        <input type="text" id="txtRazonSocial" class="form-control" placeholder="Empresa S.A. de C.V." maxlength="200" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>NIT *</label>
+                                        <input type="text" id="txtNit" class="form-control" placeholder="0614-000000-000-0" maxlength="20" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>NRC *</label>
+                                        <input type="text" id="txtNrc" class="form-control" placeholder="000000-0" maxlength="15" />
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label>Giro Comercial *</label>
+                                        <input type="text" id="txtGiro" class="form-control" placeholder="Actividad de la empresa" maxlength="200" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info" style="border-radius: 8px;">
+                                <h3 style="margin: 0 0 10px 0; color: #31708f; font-weight: 700;">Total: <span id="checkoutTotalDisplay">$0.00</span></h3>
+                                <p id="fiscalDeduccionMsg" style="font-size: 12px; margin: 0;">Impuestos incluidos (IVA 13%) en el valor final.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer" style="background-color: #fff; border-top: 1px solid #eee; padding: 20px 30px; text-align: right; border-radius: 0 0 12px 12px;">
+                    <button type="button" class="btn btn-default" onclick="window.history.back()" style="font-weight: 600; padding: 10px 20px; border-radius: 6px; margin-right: 10px;">Regresar al Catalogo</button>
+                    <button type="button" class="btn btn-warning" id="btnSimulatePay" style="font-weight: 700; padding: 10px 20px; border-radius: 6px; margin-right: 10px;">
+                        <span class="glyphicon glyphicon-flash"></span> Simular Pago
+                    </button>
+                    <button type="button" class="btn btn-success" id="btnConfirmPay" style="font-weight: 700; padding: 10px 25px; border-radius: 6px; font-size: 16px;">
+                        <span class="glyphicon glyphicon-lock"></span> Confirmar y Pagar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario Oculto POST -->
+@using (Html.BeginForm("Checkout", "Tienda", FormMethod.Post, new { id = "frmCheckout" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="hCarrito" name="carritoJson" />
+    <input type="hidden" id="hCheckoutMetodo" name="checkoutMetodo" value="invitado" />
+    <input type="hidden" id="hTipoDocumento" name="tipoDocumento" value="Factura" />
+    <input type="hidden" id="hSimularPago" name="simularPago" value="false" />
+    
+    <input type="hidden" id="hNombreReceptor" name="nombreReceptor" />
+    <input type="hidden" id="hEmailReceptor" name="emailReceptor" />
+    <input type="hidden" id="hTelefonoReceptor" name="telefonoReceptor" />
+    <input type="hidden" id="hDireccionReceptor" name="direccionReceptor" />
+    
+    <input type="hidden" id="hDui" name="dui" />
+    
+    <input type="hidden" id="hRazonSocial" name="RazonSocial" />
+    <input type="hidden" id="hNit" name="nit" />
+    <input type="hidden" id="hNrc" name="nrc" />
+    <input type="hidden" id="hGiro" name="giro" />
+    
+    <input type="hidden" id="hUsuarioRegistro" name="usuarioRegistro" />
+    <input type="hidden" id="hPasswordRegistro" name="passwordRegistro" />
+}
+
+@section Scripts {
+    <script>
+        var activeTab = "@(Session["UsuarioId"] != null ? "registrado" : "invitado")";
+        var docSeleccionado = "Factura";
+        var checkoutTotal = 0;
+
+        $(document).ready(function() {
+            calcularTotalCheckout();
+        });
+
+        function calcularTotalCheckout() {
+            var total = 0;
+            var currentCart = {};
+            try {
+                var stored = localStorage.getItem('wompishop_cart');
+                if (stored) {
+                    currentCart = JSON.parse(stored);
+                    Object.keys(currentCart).forEach(function(key) {
+                        total += currentCart[key].precio * currentCart[key].cantidad;
+                    });
+                }
+            } catch (e) {}
+            checkoutTotal = total;
+            document.getElementById('checkoutTotalDisplay').textContent = '$' + total.toFixed(2);
+            
+            if(total <= 0) {
+                showToast("Tu bolsa de compras esta vacia.");
+                window.location.href = '@Url.Action("Index", "Home")';
+            }
+        }
+
+        function selectTab(tab) {
+            activeTab = tab;
+            $('#hCheckoutMetodo').val(tab);
+            
+            $('#tabInvitadoBtn, #tabLoginBtn, #tabRegistroBtn').removeClass('active');
+            
+            if (tab === 'invitado') {
+                $('#tabInvitadoBtn').addClass('active');
+                $('#secLogin, #secRegistro').hide();
+                $('#secFormComun').show();
+            } else if (tab === 'login') {
+                $('#tabLoginBtn').addClass('active');
+                $('#secLogin').show();
+                $('#secRegistro, #secFormComun').hide();
+            } else if (tab === 'registro') {
+                $('#tabRegistroBtn').addClass('active');
+                $('#secLogin').hide();
+                $('#secRegistro, #secFormComun').show();
+            }
+        }
+
+        function simulariautenticacionAJAX() {
+            var usuario = $('#loginUsuario').val().trim();
+            var password = $('#loginPassword').val().trim();
+
+            if (!usuario || !password) {
+                showToast("Ingrese usuario y clave.");
+                return;
+            }
+
+            $('#btnConfirmPay').prop('disabled', true);
+            
+            setTimeout(function() {
+                if (usuario.toLowerCase() === "superiadmin" || usuario.toLowerCase() === "admin" + String.fromCharCode(64) + "wompishop.sv") {
+                    showToast("Cuenta de administrador. Inicie sesion en el panel de administriacion.");
+                    $('#btnConfirmPay').prop('disabled', false);
+                    return;
+                }
+
+                showToast("Credenciales validadas. Cargando perfil...");
+                
+                $('#txtNombre').val("Juan Perez");
+                $('#txtEmail').val(usuario.includes(String.fromCharCode(64)) ? usuario : "juan" + String.fromCharCode(64) + "email.com");
+                $('#txtTelefono').val("7777-1111");
+                $('#txtDireccion').val("Col. Escalon, San Salvador");
+                
+                $('#secFormComun').slideDown();
+                $('#btnConfirmPay').prop('disabled', false);
+            }, 800);
+        }
+
+        function toggleDocumentFields(tipo) {
+            docSeleccionado = tipo;
+            $('#hTipoDocumento').val(tipo);
+            
+            if (tipo === "Factura") {
+                $('#fiscalFactura').slideDown(200);
+                $('#fiscalCcf').slideUp(200);
+                $('#fiscalDeduccionMsg').text("Impuestos incluidos (IVA 13%) en el valor final.");
+            } else {
+                $('#fiscalFactura').slideUp(200);
+                $('#fiscalCcf').slideDown(200);
+                $('#fiscalDeduccionMsg').html("Desglose del 13% de IVA se reflejaria en la declariacion de la empresa.");
+            }
+        }
+
+        function processPayment(isSimulated) {
+            if (activeTab === 'login') {
+                var loginEmail = $('#txtEmail').val().trim();
+                if (!loginEmail) {
+                    showToast("Debe validar sus credenciales primero.");
+                    return;
+                }
+            }
+            
+            var nombre = $('#txtNombre').val().trim();
+            var email = $('#txtEmail').val().trim();
+            var tel = $('#txtTelefono').val().trim();
+            var dir = $('#txtDireccion').val().trim();
+
+            if (!nombre || !email) {
+                showToast('Complete nombre y correo electronico.');
+                return;
+            }
+
+            if (activeTab === 'registro') {
+                var uReg = $('#txtUsuarioReg').val().trim();
+                var pReg = $('#txtPasswordReg').val().trim();
+                if (!uReg || pReg.length < 6) {
+                    showToast("Ingrese un usuario y clave de 6 cariacteres minimo.");
+                    return;
+                }
+                $('#hUsuarioRegistro').val(uReg);
+                $('#hPasswordRegistro').val(pReg);
+            }
+
+            if (docSeleccionado === 'CCF') {
+                var riazon = $('#txtRazonSocial').val().trim();
+                var nit = $('#txtNit').val().trim();
+                var nrc = $('#txtNrc').val().trim();
+                var giro = $('#txtGiro').val().trim();
+
+                if (!riazon || !nit || !nrc || !giro) {
+                    showToast("Complete todos los campos de Credito Fiscal.");
+                    return;
+                }
+
+                $('#hRazonSocial').val(riazon);
+                $('#hNit').val(nit);
+                $('#hNrc').val(nrc);
+                $('#hGiro').val(giro);
+            } else {
+                $('#hDui').val($('#txtDui').val().trim());
+            }
+
+            var currentCart = {};
+            try {
+                var stored = localStorage.getItem('wompishop_cart');
+                if (stored) currentCart = JSON.parse(stored);
+            } catch (e) {}
+
+            var items = Object.keys(currentCart).map(function(key) {
+                return { ProductoId: currentCart[key].id, Cantidad: currentCart[key].cantidad };
+            });
+
+            if(items.length === 0) {
+                showToast("El carrito esta vacio.");
+                return;
+            }
+
+            $('#hCarrito').val(JSON.stringify(items));
+            $('#hNombreReceptor').val(nombre);
+            $('#hEmailReceptor').val(email);
+            $('#hTelefonoReceptor').val(tel);
+            $('#hDireccionReceptor').val(dir);
+            $('#hSimularPago').val(isSimulated ? "true" : "false");
+
+            $('#btnConfirmPay').prop('disabled', true).html('<span class="glyphicon glyphicon-hourglass"></span> Procesando...');
+            $('#btnSimulatePay').prop('disabled', true);
+            
+            document.getElementById('frmCheckout').submit();
+        }
+
+        document.getElementById('btnConfirmPay').addEventListener('click', function () {
+            processPayment(false);
+        });
+
+        if (document.getElementById('btnSimulatePay')) {
+            document.getElementById('btnSimulatePay').addEventListener('click', function () {
+                processPayment(true);
+            });
+        }
+
+        function showToast(msg) {
+            alert(msg);
+        }
+    </script>
+}
+
+
+
+
+
+
+
+

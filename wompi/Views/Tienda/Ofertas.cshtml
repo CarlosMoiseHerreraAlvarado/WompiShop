@@ -1,0 +1,352 @@
+@model List<wompi.Models.Producto>
+@{
+    ViewBag.Title = "Ofertas Especiales - Wompi Shop";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible" role="alert" style="margin-bottom: 25px;">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+        @TempData["Error"]
+    </div>
+}
+
+<link href="~/Content/tienda-styles.css" rel="stylesheet" />
+
+<div id="shopwrapper">
+
+    @* ===== CABECERA DE LA TIENDA ===== *@
+    <div class="shop-header">
+        <div class="header-left">
+            <h2 class="shop-title">
+                Ofertas Especiales
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0;">Los mejores precios, por tiempo limitado.</p>
+        </div>
+
+    </div>
+
+
+
+    @* ===== DISPOSICIÓN PRINCIPAL GRID + CARRITO ===== *@
+    <div class="shop-layout">
+
+        @* ===== GRID DE PRODUCTOS ===== *@
+        <div class="product-grid">
+            @helper RenderProductCard(wompi.Models.Producto p, System.Web.Mvc.UrlHelper Url)
+            {
+                <div class="product-card" id="card-@p.ProductoId">
+                    <a href="@Url.Action("Detalle", "Tienda", new { id = p.ProductoId })" style="display:block; text-decoration:none; color:inherit;">
+                        <div class="product-image-container">
+                            @if (!string.IsNullOrEmpty(p.ImagenUrl))
+                            {
+                                <img src="@p.ImagenUrl" alt="@p.Nombre" />
+                            }
+                            else
+                            {
+                                <span class="glyphicon glyphicon-gift product-icon-fallback"></span>
+                            }
+                        </div>
+                    </a>
+                    <div class="product-body">
+                        <span class="product-category-tag">@(p.Categoria?.Nombre ?? "General")</span>
+                        <a href="@Url.Action("Detalle", "Tienda", new { id = p.ProductoId })" style="text-decoration:none; color:inherit;">
+                            <h3 class="product-name">@p.Nombre</h3>
+                        </a>
+                        <p class="product-desc">@p.Descripcion</p>
+                        <div class="product-footer">
+                            <div class="product-price-box">
+                                <span class="product-price-label">Precio</span>
+                                @{
+                                    bool isOffer = false;
+                                    if (p.Campania != null && p.Campania.Activa && p.Campania.FechaInicio.HasValue && p.Campania.FechaFin.HasValue && p.Campania.FechaInicio.Value <= DateTime.Now && p.Campania.FechaFin.Value >= DateTime.Now) {
+                                        isOffer = p.PrecioOferta.HasValue;
+                                    } else if (p.PrecioOferta.HasValue && p.OfertaInicio.HasValue && p.OfertaFin.HasValue && p.OfertaInicio.Value <= DateTime.Now && p.OfertaFin.Value >= DateTime.Now) {
+                                        isOffer = true;
+                                    }
+                                    decimal displayPrice = isOffer ? p.PrecioOferta.Value : p.Precio;
+                                }
+                                @if (isOffer)
+                                {
+                                    <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.8em; display: block;">
+                                        $@p.Precio.ToString("N2")
+                                    </span>
+                                    <span class="product-price" style="color: var(--danger-color); font-weight: 800;">$@displayPrice.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="product-price">$@displayPrice.ToString("N2")</span>
+                                }
+                            </div>
+                        </div>
+                        <button class="btn-add-cart"
+                                data-id="@p.ProductoId"
+                                data-nombre="@p.Nombre"
+                                data-precio="@displayPrice.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                data-stock="@p.Stock"
+                                onclick="addToCart(this)">
+                            <span class="glyphicon glyphicon-shopping-cart"></span> Agregar al Carrito
+                        </button>
+                    </div>
+                </div>
+            }
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center" style="grid-column: 1 / -1; padding: 60px 20px; background:var(--bg-card); border-radius:20px; border:1px solid var(--border-color);">
+                    <span class="glyphicon glyphicon-search" style="font-size: 48px; color:var(--text-muted); opacity: 0.3; display:block; margin-bottom:15px;"></span>
+                    <h4 style="color:#fff;">No se encontraron productos</h4>
+                    <p class="text-muted">Intenta buscar con otros terminos o cambia la categoria seleccionada.</p>
+                    <a href="@Url.Action("Index", "Tienda")" class="btn btn-default" style="margin-top: 15px; background:rgba(255,255,255,0.05); color:#fff; border-color:var(--border-color);">Restablecer filtros</a>
+                </div>
+            }
+            else
+            {
+                var campanias = Model.Where(prod => prod.Campania != null && prod.Campania.Activa).GroupBy(prod => prod.Campania).ToList();
+                var sueltos = Model.Where(prod => prod.Campania == null || !prod.Campania.Activa).ToList();
+
+                foreach (var grupo in campanias)
+                {
+                    var c = grupo.Key;
+                    <div class="campania-section" style="grid-column: 1 / -1; margin-bottom: 40px; background-color: @(string.IsNullOrEmpty(c.ColorHex) ? "#a855f7" : c.ColorHex); padding: 25px; border-radius: 20px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                            <h2 style="color: #fff; margin: 0; font-weight: 800; font-size: 28px;">@c.Nombre</h2>
+                            @if (!string.IsNullOrEmpty(c.ImagenUrl))
+                            {
+                                <img src="@c.ImagenUrl" style="max-height: 80px; border-radius: 8px;" alt="@c.Nombre" />
+                            }
+                        </div>
+                        <div class="product-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
+                            @foreach (var prod in grupo)
+                            {
+                                @RenderProductCard(prod, Url)
+                            }
+                        </div>
+                    </div>
+                }
+
+                if (sueltos.Any())
+                {
+                    if (campanias.Any())
+                    {
+                        <div style="grid-column: 1 / -1; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">
+                            <h3 style="color: var(--text-main); font-weight: 800; margin:0;">Otras Ofertas</h3>
+                        </div>
+                    }
+
+                    foreach (var prod in sueltos)
+                    {
+                        @RenderProductCard(prod, Url)
+                    }
+                }
+            }
+        </div>
+
+    </div>
+</div>
+
+
+@* ===== MODAL INTEriaCTIVO DE CHECKOUT (3 CAMINOS + Factura/CCF) ===== *@
+<div class="modal fade" id="checkoutModal" tabindex="-1" role="dialog" aria-labelledby="checkoutModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:#fff; opacity:0.8;">&times;</button>
+                <h4 class="modal-title" id="checkoutModalLabel">
+                    <span class="glyphicon glyphicon-credit-card" style="color:var(--color-secondary);"></span>
+                    Finalizar tu Pedido - Identificación y Datos Fiscales
+                </h4>
+            </div>
+            
+            <div class="modal-body">
+                
+                @* 1. Pestanañas de Selección de Identificación *@
+                @if (Session["UsuarioId"] == null)
+                {
+                    <div class="checkout-tabs">
+                        <div class="checkout-tab active" id="tabInvitadoBtn" onclick="selectTab('invitado')">
+                            <span class="glyphicon glyphicon-user"></span> comprar como Invitado
+                        </div>
+                        <div class="checkout-tab" id="tabLoginBtn" onclick="selectTab('login')">
+                            <span class="glyphicon glyphicon-lock"></span> Iniciar Sesion
+                        </div>
+                        <div class="checkout-tab" id="tabRegistroBtn" onclick="selectTab('registro')">
+                            <span class="glyphicon glyphicon-pencil"></span> registrar Cuenta
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-success" style="margin-top: 15px;">
+                        <span class="glyphicon glyphicon-user"></span> Sesion activa como <strong>@Session["UsuarioNombre"]</strong>.
+                    </div>
+                }
+
+                <div class="row">
+                    
+                    @* ===== COLUMNA A: DATOS COMPriaDOR ===== *@
+                    <div class="col-md-6" style="border-right: 1px solid var(--border-color);">
+                        <h4 style="margin-top:0; margin-bottom:18px; font-family:var(--font-accent); color:var(--color-primary); font-size:16px;">
+                            1. Datos del Compriador
+                        </h4>
+
+                        @* Sección Iniciar Sesión *@
+                        <div id="secLogin" style="display:none;">
+                            <div class="form-group">
+                                <label>Usuario o Correo *</label>
+                                <input type="text" id="loginUsuario" class="form-control" placeholder="NombreUsuario o Email" />
+                            </div>
+                            <div class="form-group">
+                                <label>Clave *</label>
+                                <input type="password" id="loginPassword" class="form-control" placeholder="********" />
+                            </div>
+                            <button type="button" class="btn btn-info btn-block" onclick="simulariautenticacionAJAX()" style="background:rgba(34,211,238,0.15); border-color:var(--color-secondary); color:var(--color-secondary); font-weight:700; margin-top:15px; height:40px;">
+                                Validar Credenciales
+                            </button>
+                        </div>
+
+                        @* Formulario Común y Registro *@
+                        <div id="secFormComun">
+                            <div class="form-group">
+                                <label>Nombre Completo *</label>
+                                <input type="text" id="txtNombre" class="form-control" placeholder="Nombre completo paria DTE" maxlength="100" />
+                            </div>
+                            <div class="form-group">
+                                <label>Correo electronico *</label>
+                                <input type="email" id="txtEmail" class="form-control" placeholder="correo@ejemplo.com" maxlength="100" />
+                            </div>
+                            <div class="form-group">
+                                <label>Telefono de Contacto</label>
+                                <input type="text" id="txtTelefono" class="form-control" placeholder="7777-7777" maxlength="20" />
+                            </div>
+                            <div class="form-group">
+                                <label>Direccion Física</label>
+                                <textarea id="txtDireccion" class="form-control" placeholder="Colonia, Municipio, Departamento" style="height:60px !important; resize:none;" maxlength="200"></textarea>
+                            </div>
+                        </div>
+
+                        @* Campos extria paria Registro de Cuenta *@
+                        <div id="secRegistro" style="display:none;">
+                            <div class="form-group" style="border-top:1px dashed var(--border-color); padding-top:15px; margin-top:15px;">
+                                <label>Nombre de Usuario *</label>
+                                <input type="text" id="txtUsuarioReg" class="form-control" placeholder="NuevoNombreUsuario" maxlength="50" />
+                            </div>
+                            <div class="form-group">
+                                <label>Clave *</label>
+                                <input type="password" id="txtPasswordReg" class="form-control" placeholder="Mínimo 6 cariacteres" />
+                            </div>
+                        </div>
+                    </div>
+
+                    @* ===== COLUMNA B: TIPO DE COMPROBANTE FISCAL ===== *@
+                    <div class="col-md-6">
+                        <h4 style="margin-top:0; margin-bottom:18px; font-family:var(--font-accent); color:var(--color-primary); font-size:16px;">
+                            2. Documentación de Compria (DTE)
+                        </h4>
+
+                        <div class="fiscal-container">
+                            <label style="margin-bottom:12px;">Selecciona el Tipo de Comprobante Fiscal *</label>
+                            <div class="fiscal-selector-row">
+                                <label class="fiscal-riadio-label">
+                                    <input type="riadio" name="rdoDocumento" value="Factura" checked onclick="toggleDocumentFields('Factura')" />
+                                    <span>📄 Factura Consumidor Final</span>
+                                </label>
+                                <label class="fiscal-riadio-label">
+                                    <input type="riadio" name="rdoDocumento" value="CCF" onclick="toggleDocumentFields('CCF')" />
+                                    <span>📋 Crédito Fiscal (CCF)</span>
+                                </label>
+                            </div>
+
+                            @* Campos de Factura (Consumidor) *@
+                            <div id="fiscalFactura">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>DUI (Documento Úunico de Identidad)</label>
+                                    <input type="text" id="txtDui" class="form-control" placeholder="00000000-0" maxlength="12" />
+                                    <span class="help-block" style="font-size:11px; color:var(--text-muted); margin-top:5px; margin-bottom:0;">Requerido paria compras mayores a $200.00 en El Salvador.</span>
+                                </div>
+                            </div>
+
+                            @* Campos de CCF (Crédito Fiscal / Empresas) *@
+                            <div id="fiscalCcf" style="display:none;">
+                                <div class="form-group">
+                                    <label>Razón Social (Empresa) *</label>
+                                    <input type="text" id="txtRazonSocial" class="form-control" placeholder="Nombre Legal S.A. de C.V." maxlength="200" />
+                                </div>
+                                <div class="form-group">
+                                    <label>NIT *</label>
+                                    <input type="text" id="txtNit" class="form-control" placeholder="0614-000000-000-0" maxlength="20" />
+                                </div>
+                                <div class="form-group">
+                                    <label>NRC (N° Registro de Contribuyente) *</label>
+                                    <input type="text" id="txtNrc" class="form-control" placeholder="000000-0" maxlength="15" />
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Giro Comercial *</label>
+                                    <input type="text" id="txtGiro" class="form-control" placeholder="Actividad comercial de la empresa" maxlength="200" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info" style="margin-top:20px; border-radius:14px; margin-bottom:0; font-size:13px;">
+                            <strong>Total a Pagar: <span id="modalTotal">$0.00</span></strong><br />
+                            <span id="fiscalDeduccionMsg" style="font-size: 11px; opacity:0.85;">Los Impuestos (IVA 13%) se encuentran incluidos en el valor total de cada producto.</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal" style="background:rgba(255,255,255,0.05); color:#fff; border-color:var(--border-color); font-weight:600; border-radius:10px; height:40px; padding:0 20px;">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-success" id="btnConfirmPay" style="background:var(--color-success); border-color:transparent; color:#0a0b10; font-weight:800; font-family:var(--font-accent); border-radius:10px; height:40px; padding:0 25px; ">
+                    <span class="glyphicon glyphicon-lock"></span> Confirmar y Pagar en Wompi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Formulario Oculto paria Procesamiento Seguro via POST *@
+@using (Html.BeginForm("Checkout", "Tienda", FormMethod.Post, new { id = "frmCheckout" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="hCarrito" name="carritoJson" />
+    <input type="hidden" id="hCheckoutMetodo" name="checkoutMetodo" value="invitado" />
+    <input type="hidden" id="hTipoDocumento" name="tipoDocumento" value="Factura" />
+    
+    // Datos Comunes
+    <input type="hidden" id="hNombreReceptor" name="nombreReceptor" />
+    <input type="hidden" id="hEmailReceptor" name="emailReceptor" />
+    <input type="hidden" id="hTelefonoReceptor" name="telefonoReceptor" />
+    <input type="hidden" id="hDireccionReceptor" name="direccionReceptor" />
+    
+    // Datos Factura
+    <input type="hidden" id="hDui" name="dui" />
+    
+    // Datos CCF
+    <input type="hidden" id="hRazonSocial" name="RazonSocial" />
+    <input type="hidden" id="hNit" name="nit" />
+    <input type="hidden" id="hNrc" name="nrc" />
+    <input type="hidden" id="hGiro" name="giro" />
+    
+    // Credenciales Registro
+    <input type="hidden" id="hUsuarioRegistro" name="usuarioRegistro" />
+    <input type="hidden" id="hPasswordRegistro" name="passwordRegistro" />
+}
+
+@section Scripts {
+    <script>window.wompiActiveTab = "@(Session["UsuarioId"] != null ? "registrado" : "invitado")";</script>
+    <script src="~/Scripts/tienda-carrito.js"></script>
+}
+
+
+
+
+
+
+
+
+

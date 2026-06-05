@@ -3,26 +3,92 @@
     ViewBag.Title = "Eliminar Cliente";
 }
 
-<h2>Eliminar Cliente</h2>
+<div id="shopwrapper" style="max-width: 700px; margin-top: 20px;">
+    
+    @* ===== HEADER ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title">
+                <span class="glyphicon glyphicon-triash" style="color: var(--color-danger);"></span>
+                Eliminar Cliente
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0;">Confirmación paria retirar estae perfil del listado de clientes</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Index", "Clientes")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver
+            </a>
+        </div>
+    </div>
 
-<div class="alert alert-danger">
-    <strong>¿Está seguro que desea eliminar a @Model.Nombre?</strong>
+    @* ===== ADVERTENCIA CRÍTICA ===== *@
+    <div class="alert alert-danger" style="border-radius: 16px; margin-bottom: 25px;  display: flex; align-items: center; gap: 15px; padding: 20px;">
+        <div style="background: rgba(248, 113, 113, 0.15); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(248, 113, 113, 0.3); flex-shrink: 0;">
+            <span class="glyphicon glyphicon-warning-sign" style="font-size: 20px; color: var(--color-danger);"></span>
+        </div>
+        <div>
+            <h4 style="margin: 0 0 5px 0; color: #fff; font-weight: 700; font-family: var(--font-accent);">�esta� seguro de que desea eliminar a estae cliente?</h4>
+            <p style="margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.8);">esta acción no se puede deshacer y retirar� permanentemente el perfil y sus datos históricos.</p>
+        </div>
+    </div>
+
+    @* ===== DETALLE CON GLASSMORPHISM ===== *@
+    <div class="product-card" style="padding: 30px; backdrop-filter: var(--glass-blur); border-radius: 20px; height: auto;">
+        
+        <h4 style="margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: #fff; font-family: var(--font-accent); font-weight: 800;">
+            Expediente del Cliente
+        </h4>
+        
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div>
+                <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Nombre Completo</span>
+                <span style="font-size: 18px; color: #fff; font-weight: 700;">@Model.Nombre</span>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Correo electronico</span>
+                    <span style="font-size: 14px; color: #fff; font-weight: 600;">
+                        @(string.IsNullOrEmpty(Model.Email) ? "No registrado" : Model.Email)
+                    </span>
+                </div>
+                <div class="col-sm-6">
+                    <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Telefono de Contacto</span>
+                    <span style="font-size: 14px; color: #fff; font-weight: 600;">
+                        @(string.IsNullOrEmpty(Model.Telefono) ? "No registrado" : Model.Telefono)
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Direccion de Envío</span>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0;">
+                    @(string.IsNullOrEmpty(Model.Direccion) ? "No registriada" : Model.Direccion)
+                </p>
+            </div>
+        </div>
+
+        <hr style="border-color: var(--border-color); margin: 25px 0;" />
+
+        @using (Html.BeginForm("Delete", "Clientes", new { id = Model.ClienteId }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <a href="@Url.Action("Index", "Clientes")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 25px; transition: all 0.2s; font-weight: 600;">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger" style="background: var(--color-danger); border-color: transparent; color: #fff; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px;  transition: all 0.25s;">
+                    <span class="glyphicon glyphicon-triash" style="margin-right: 5px;"></span> Confirmar Eliminación
+                </button>
+            </div>
+        }
+
+    </div>
+
 </div>
 
-<dl class="dl-horizontal">
-    <dt>Nombre</dt>
-    <dd>@Model.Nombre</dd>
-    <dt>Email</dt>
-    <dd>@Model.Email</dd>
-    <dt>Teléfono</dt>
-    <dd>@Model.Telefono</dd>
-    <dt>Dirección</dt>
-    <dd>@Model.Direccion</dd>
-</dl>
 
-@using (Html.BeginForm("Delete", "Clientes", new { id = Model.ClienteId }, FormMethod.Post))
-{
-    @Html.AntiForgeryToken()
-    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
-    @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-default" })
-}
+
+
+
+

@@ -1,0 +1,106 @@
+﻿@{
+    ViewBag.Title = "Iniciar Sesion";
+}
+
+<div class="login-container">
+    <div class="login-header">
+        <h2>Bienvenido</h2>
+        <p class="text-muted">Sistema Administriativo Wompi Shop</p>
+    </div>
+
+    <div class="login-tabs">
+        <div class="login-tab active" id="tab-login" onclick="switchTab('login')">
+            Iniciar Sesion
+        </div>
+        <div class="login-tab" id="tab-registro" onclick="switchTab('registro')">
+            registrarse
+        </div>
+    </div>
+
+    <!-- Panel de Login -->
+    <div id="panel-login">
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">
+                @ViewBag.Error
+            </div>
+        }
+
+        @using (Html.BeginForm("Login", "Autenticacion", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="correo">Correo electronico</label>
+                <input type="email" class="form-control" id="correo" name="correo" required placeholder="ejemplo@correo.com" />
+            </div>
+            <div class="form-group">
+                <label for="clave">Clave</label>
+                <input type="password" class="form-control" id="clave" name="clave" required placeholder="********" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="width:100%; margin-top: 15px;">Ingresar</button>
+        }
+    </div>
+
+    <!-- Panel de Registro -->
+    <div id="panel-registro" style="display: none;">
+        @if (ViewBag.RegistroError != null)
+        {
+            <div class="alert alert-danger">
+                @ViewBag.RegistroError
+            </div>
+        }
+
+        @using (Html.BeginForm("Registro", "Autenticacion", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="nombre_reg">Nombre Completo</label>
+                <input type="text" class="form-control" id="nombre_reg" name="nombre" required placeholder="Ej: Juan Perez" />
+            </div>
+            <div class="form-group">
+                <label for="correo_reg">Correo electronico</label>
+                <input type="email" class="form-control" id="correo_reg" name="correo" required placeholder="ejemplo@correo.com" />
+            </div>
+            <div class="form-group">
+                <label for="clave_reg">Clave</label>
+                <input type="password" class="form-control" id="clave_reg" name="clave" required placeholder="Min 6 cariacteres" />
+            </div>
+            <div class="form-group">
+                <label for="confirmarClave">Confirmar Clave</label>
+                <input type="password" class="form-control" id="confirmarClave" name="confirmarClave" required placeholder="Confirme su clave" />
+            </div>
+            <button type="submit" class="btn btn-default btn-block" style="width:100%; margin-top: 15px;">Crear Cuenta</button>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function switchTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('tab-login').classList.add('active');
+                document.getElementById('tab-registro').classList.remove('active');
+                document.getElementById('panel-login').style.display = 'block';
+                document.getElementById('panel-registro').style.display = 'none';
+            } else {
+                document.getElementById('tab-registro').classList.add('active');
+                document.getElementById('tab-login').classList.remove('active');
+                document.getElementById('panel-registro').style.display = 'block';
+                document.getElementById('panel-login').style.display = 'none';
+            }
+        }
+
+        // Si hubo un error en registro, mantener la Pestanaña abierta
+        @if (ViewBag.RegistroError != null)
+        {
+            <text>
+            window.onload = function() {
+                switchTab('registro');
+            };
+            </text>
+        }
+    </script>
+}
+
+
+

@@ -1,0 +1,50 @@
+@model wompi.Models.Campania
+
+@{
+    ViewBag.Title = "Eliminar Campania";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <h1 class="page-header">Eliminar Campania</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="panel panel-danger">
+            <div class="panel-heading">
+                ¿Estas seguro que deseas eliminar esta coleccion de ofertas?
+            </div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>@Html.DisplayNameFor(model => model.Nombre)</dt>
+                    <dd>@Html.DisplayFor(model => model.Nombre)</dd>
+
+                    <dt>@Html.DisplayNameFor(model => model.ColorHex)</dt>
+                    <dd>
+                        <div style="width: 20px; height: 20px; background-color: @Model.ColorHex; display: inline-block; border: 1px solid #ccc;"></div>
+                        @Html.DisplayFor(model => model.ColorHex)
+                    </dd>
+
+                    <dt>@Html.DisplayNameFor(model => model.Activa)</dt>
+                    <dd>
+                        @(Model.Activa ? "Si" : "No")
+                    </dd>
+
+                    <dt>@Html.DisplayNameFor(model => model.FechaCreacion)</dt>
+                    <dd>@Html.DisplayFor(model => model.FechaCreacion)</dd>
+                </dl>
+
+                @using (Html.BeginForm()) {
+                    @Html.AntiForgeryToken()
+                    <div class="form-actions no-color mt-3">
+                        <button type="submit" class="btn btn-danger">Confirmar Eliminacion</button>
+                        <a href="@Url.Action("Index")" class="btn btn-default">Cancelar</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

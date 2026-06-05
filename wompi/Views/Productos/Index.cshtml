@@ -1,36 +1,209 @@
 ﻿@model IEnumerable<wompi.Models.Producto>
 @{
-    ViewBag.Title = "Productos";
+    ViewBag.Title = "Gestion de Productos";
+    
+    // Calculate simple stats for the summary deck
+    var totalProductos = Model.Count();
+    var activos = Model.Count(p => p.Activo);
+    var agotados = Model.Count(p => p.Stock <= 0);
+    var bajoStock = Model.Count(p => p.Stock > 0 && p.Stock <= 5);
 }
 
-<h2>Productos</h2>
-<p>@Html.ActionLink("Agregar nuevo", "Create", null, new { @class = "btn btn-primary" })</p>
+<div id="shopwrapper" style="margin-top: 20px;">
+    
+    @* ===== HEADER ACCIONES ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title" style="color: #1e293b; font-weight: 800;">
+                <span class="glyphicon glyphicon-tags" style="color: #a855f7;"></span>
+                Catalogo de Inventario
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0; color: #64748b;">Mantenimiento centrializado de productos y stock</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Create", "Productos")" class="btn btn-primary" style="background: linear-gradient(135deg, #a855f7, #9333ea); border: none; color: #fff; font-weight: 700; font-family: var(--font-accent); border-radius: 12px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px;  transition: all 0.25s ease;">
+                <span class="glyphicon glyphicon-plus"></span> Agregar Producto
+            </a>
+        </div>
+    </div>
 
-<table class="table table-striped table-bordered">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Precio ($)</th>
-            <th>Stock</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var p in Model)
-        {
-            <tr>
-                <td>@p.ProductoId</td>
-                <td>@p.Nombre</td>
-                <td>@p.Descripcion</td>
-                <td>@p.Precio.ToString("N2")</td>
-                <td>@p.Stock</td>
-                <td>
-                    @Html.ActionLink("Editar", "Edit", new { id = p.ProductoId }, new { @class = "btn btn-warning btn-sm" })
-                    @Html.ActionLink("Eliminar", "Delete", new { id = p.ProductoId }, new { @class = "btn btn-danger btn-sm" })
-                </td>
-            </tr>
+    @* ===== STATS PANEL DE CONTROL ===== *@
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-3 col-sm-6" style="margin-bottom: 15px;">
+            <div class="product-card" style="background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; ">
+                <div style="background: rgba(168, 85, 247, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <span class="glyphicon glyphicon-th-list" style="font-size: 20px; color: #a855f7;"></span>
+                </div>
+                <div>
+                    <h5 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Total Productos</h5>
+                    <h3 style="margin: 5px 0 0 0; font-size: 24px; font-weight: 700; color: #333;">@totalProductos</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6" style="margin-bottom: 15px;">
+            <div class="product-card" style="background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; ">
+                <div style="background: rgba(52, 211, 153, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <span class="glyphicon glyphicon-ok-sign" style="font-size: 20px; color: #10b981;"></span>
+                </div>
+                <div>
+                    <h5 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Activos en Tienda</h5>
+                    <h3 style="margin: 5px 0 0 0; font-size: 24px; font-weight: 700; color: #333;">@activos</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6" style="margin-bottom: 15px;">
+            <div class="product-card" style="background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; ">
+                <div style="background: rgba(251, 191, 36, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <span class="glyphicon glyphicon-exclamation-sign" style="font-size: 20px; color: #f59e0b;"></span>
+                </div>
+                <div>
+                    <h5 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Stock Bajo (&le;5)</h5>
+                    <h3 style="margin: 5px 0 0 0; font-size: 24px; font-weight: 700; color: #333;">@bajoStock</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6" style="margin-bottom: 15px;">
+            <div class="product-card" style="background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; ">
+                <div style="background: rgba(248, 113, 113, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <span class="glyphicon glyphicon-remove-sign" style="font-size: 20px; color: #ef4444;"></span>
+                </div>
+                <div>
+                    <h5 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Agotados</h5>
+                    <h3 style="margin: 5px 0 0 0; font-size: 24px; font-weight: 700; color: #333;">@agotados</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ===== TABLA DE PRODUCTOS ===== *@
+    <div class="product-card" style="background: #fff; padding: 25px; border-radius: 20px; border: 1px solid #eee;  height: auto;">
+        
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <input type="text" id="txtBuscarProducto" class="form-control" placeholder="Buscar por nombre..." style="background: #f8fafc; border: 1px solid #e2e8f0; color: #333; border-radius: 8px;" onkeyup="FiltrarTabla()" />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover" id="tablaProductos" style="margin-bottom: 0;">
+                <thead style="background: #f8fafc; color: #64748b;">
+                    <tr>
+                        <th style="width: 60px; border-bottom: 2px solid #e2e8f0;">ID</th>
+                        <th style="width: 80px; border-bottom: 2px solid #e2e8f0;">Imagen</th>
+                        <th style="border-bottom: 2px solid #e2e8f0;">Nombre</th>
+                        <th style="border-bottom: 2px solid #e2e8f0;">Categoria</th>
+                        <th style="text-align: right; border-bottom: 2px solid #e2e8f0;">Precio</th>
+                        <th style="text-align: center; border-bottom: 2px solid #e2e8f0;">Stock</th>
+                        <th style="text-align: center; border-bottom: 2px solid #e2e8f0;">estado</th>
+                        <th style="text-align: center; width: 180px; border-bottom: 2px solid #e2e8f0;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td style="vertical-align: middle;"><strong>#@p.ProductoId</strong></td>
+                            <td style="vertical-align: middle;">
+                                <div style="width: 50px; height: 50px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px;">
+                                    @if (!string.IsNullOrEmpty(p.ImagenUrl))
+                                    {
+                                        <img src="@p.ImagenUrl" alt="@p.Nombre" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                                    }
+                                    else
+                                    {
+                                        <span class="glyphicon glyphicon-picture" style="color: #cbd5e1; font-size: 18px;"></span>
+                                    }
+                                </div>
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <div style="color: #333; font-weight: 700;">@p.Nombre</div>
+                                <div style="font-size: 11px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #94a3b8;">@p.Descripcion</div>
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <span class="label label-default" style="background: rgba(168, 85, 247, 0.1); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.2); border-radius: 6px; padding: 4px 8px; font-weight: 600;">
+                                    @(p.Categoria?.Nombre ?? "Generial")
+                                </span>
+                            </td>
+                            <td style="text-align: right; font-weight: 700; color: #333; vertical-align: middle;">
+                                $@p.Precio.ToString("N2")
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                @if (p.Stock <= 0)
+                                {
+                                    <span class="label" style="background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; padding: 4px 8px; border-radius: 6px;">Agotado</span>
+                                }
+                                else if (p.Stock <= 5)
+                                {
+                                    <span class="label" style="background: #fffbeb; color: #f59e0b; border: 1px solid #fde68a; padding: 4px 8px; border-radius: 6px;">@p.Stock (Bajo)</span>
+                                }
+                                else
+                                {
+                                    <span class="label" style="background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; padding: 4px 8px; border-radius: 6px;">@p.Stock</span>
+                                }
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                @if (p.Activo)
+                                {
+                                    <span style="display: inline-flex; align-items: center; gap: 5px; color: #10b981; font-weight: 700; font-size: 12px;">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #10b981;  display: inline-block;"></span>
+                                        Activo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span style="display: inline-flex; align-items: center; gap: 5px; color: #ef4444; font-weight: 700; font-size: 12px;">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #ef4444;  display: inline-block;"></span>
+                                        Inactivo
+                                    </span>
+                                }
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; gap: 8px; justify-content: center;">
+                                    <a href="@Url.Action("Edit", "Productos", new { id = p.ProductoId })" class="btn btn-warning btn-sm" style="background: #fffbeb; border: 1px solid #fcd34d; color: #d97706; font-weight: 700; border-radius: 8px; padding: 5px 12px; transition: all 0.2s;" title="Editar producto">
+                                        <span class="glyphicon glyphicon-pencil"></span> Editar
+                                    </a>
+                                    <a href="@Url.Action("Delete", "Productos", new { id = p.ProductoId })" class="btn btn-danger btn-sm" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-weight: 700; border-radius: 8px; padding: 5px 12px; transition: all 0.2s;" title="Eliminar producto">
+                                        <span class="glyphicon glyphicon-triash"></span> Eliminar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section scripts {
+    <script>
+        function FiltrarTabla() {
+            var input, filter, table, tr, td, i, txtValue;
+            input = document.getElementById("txtBuscarProducto");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("tablaProductos");
+            tr = table.getElementsByTagName("tr");
+            
+            for (i = 1; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td")[2]; // Columna Nombre
+                if (td) {
+                    txtValue = td.textContent || td.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
         }
-    </tbody>
-</table>
+    </script>
+}
+
+
+
+
+
+

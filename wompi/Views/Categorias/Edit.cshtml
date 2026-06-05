@@ -1,0 +1,79 @@
+﻿@model wompi.Models.Categoria
+@{
+    ViewBag.Title = "Editar Categoria";
+}
+
+<div id="shopwrapper" style="max-width: 800px; margin-top: 20px;">
+    
+    @* ===== HEADER ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title" style="color: #1e293b; font-weight: 800;">
+                <span class="glyphicon glyphicon-pencil" style="color: #f59e0b;"></span>
+                Editar Categoria
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0; color: #64748b;">Modifica los Detalles de la categoria #@Model.CategoriaId</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Index", "Categorias")" class="btn btn-default" style="background: #f8fafc; color: #333; border: 1px solid #e2e8f0; border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver
+            </a>
+        </div>
+    </div>
+
+    @* ===== FORM FLAT DESIGN ===== *@
+    <div class="product-card" style="background: #fff; border: 1px solid #eee; padding: 30px; border-radius: 20px; height: auto;">
+        
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.CategoriaId)
+            
+            if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" style="margin-bottom: 25px; border-radius: 8px;">
+                    <span class="glyphicon glyphicon-exclamation-sign" style="margin-right: 5px;"></span>
+                    <strong>Por favor, corrija los siguientes errores:</strong>
+                    @Html.ValidationSummary(true, "", new { @class = "" })
+                </div>
+            }
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                @Html.LabelFor(m => m.Nombre, new { style = "color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;" })
+                @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Ej. Camisetas, Accesorios...", maxlength = 80, style="border-radius: 8px; border-color: #cbd5e1;" })
+                @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "text-danger", style = "font-size: 12px; margin-top: 5px; display:block;" })
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                @Html.LabelFor(m => m.Descripcion, new { style = "color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;" })
+                @Html.TextAreaFor(m => m.Descripcion, new { @class = "form-control", placeholder = "Descripción detallada de la categoria...", maxlength = 200, style = "border-radius: 8px; border-color: #cbd5e1; height: 80px !important; resize: none;" })
+                @Html.ValidationMessageFor(m => m.Descripcion, "", new { @class = "text-danger", style = "font-size: 12px; margin-top: 5px; display:block;" })
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;">estado de la Categoria</label>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 15px; display: flex; align-items: center; gap: 10px;">
+                    @Html.CheckBoxFor(m => m.Activa, new { id = "chkActiva", style = "width: 18px; height: 18px; cursor: pointer; margin: 0; accent-color: #a855f7;" })
+                    <label for="chkActiva" style="color: #333; font-size: 14px; font-weight: 600; cursor: pointer; margin: 0; text-transform: none; letter-spacing: 0;">
+                        Categoria Activa (Visible en sistema)
+                    </label>
+                </div>
+            </div>
+
+            <hr style="border-color: #f1f5f9; margin: 25px 0;" />
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <a href="@Url.Action("Index", "Categorias")" class="btn btn-default" style="background: #fff; color: #333; border-color: #cbd5e1; border-radius: 8px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 25px; transition: all 0.2s; font-weight: 600;">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-success" style="background: #a855f7; border-color: #9333ea; color: #fff; font-weight: 700; border-radius: 8px; height: 44px; padding: 0 30px; transition: all 0.25s;">
+                    <span class="glyphicon glyphicon-floppy-disk" style="margin-right: 5px;"></span> Guardar Cambios
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+
+
+

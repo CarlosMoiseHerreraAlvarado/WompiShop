@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -10,7 +10,7 @@ namespace wompi.Services
 {
     public class WompiService
     {
-        // Estos valores vienen de Web.config <appSettings>
+        // estaos valores vienen de Web.config <appSettings>
         private readonly string _clientId = ConfigurationManager.AppSettings["Wompi:ClientId"];
         private readonly string _clientSecret = ConfigurationManager.AppSettings["Wompi:ClientSecret"];
         private readonly string _audience = ConfigurationManager.AppSettings["Wompi:Audience"];
@@ -30,7 +30,11 @@ namespace wompi.Services
                     "application/x-www-form-urlencoded");
 
                 var resp = await http.PostAsync(_tokenUrl, body);
-                resp.EnsureSuccessStatusCode();
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var errorBody = await resp.Content.ReadAsStringAsync();
+                    throw new Exception($"Wompi Token Error ({resp.StatusCode}): {errorBody}");
+                }
                 dynamic obj = JsonConvert.DeserializeObject(await resp.Content.ReadAsStringAsync());
                 return (string)obj.access_token;
             }
@@ -67,7 +71,11 @@ namespace wompi.Services
                     new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
                 var resp = await http.PostAsync($"{_apiBase}/EnlacePago", content);
-                resp.EnsureSuccessStatusCode();
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var errorBody = await resp.Content.ReadAsStringAsync();
+                    throw new Exception($"Wompi Enlace Error ({resp.StatusCode}): {errorBody}");
+                }
 
                 return JsonConvert.DeserializeObject<WompiEnlaceResponse>(
                     await resp.Content.ReadAsStringAsync());
@@ -86,7 +94,9 @@ namespace wompi.Services
         [JsonProperty("urlQrCodeEnlace")]
         public string UrlQrCodeEnlace { get; set; }
 
-        [JsonProperty("estaProductivo")]
-        public bool EstaProductivo { get; set; }
+        [JsonProperty("esProductivo")]
+        public bool esProductivo { get; set; }
     }
 }
+
+

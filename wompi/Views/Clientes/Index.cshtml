@@ -1,36 +1,152 @@
 ﻿@model IEnumerable<wompi.Models.Cliente>
 @{
-    ViewBag.Title = "Clientes";
+    ViewBag.Title = "Gestión de Clientes";
+    
+    // Calculate simple stats for the summary deck
+    var totalClientes = Model.Count();
+    var nuevosestaeMes = Model.Count(c => c.FechaRegistro >= new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1));
 }
 
-<h2>Clientes</h2>
-<p>@Html.ActionLink("Agregar nuevo", "Create", null, new { @class = "btn btn-primary" })</p>
+<div id="shopwrapper" style="margin-top: 20px;">
+    
+    @* ===== HEADER ACCIONES ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title">
+                <span class="glyphicon glyphicon-user" style="color: var(--color-primary);"></span>
+                Clientes registrados
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0;">Visualiza y Gestiona las cuentas y perfiles de clientes</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Create", "Clientes")" class="btn btn-primary" style="background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border: none; color: #0a0b10; font-weight: 800; font-family: var(--font-accent); border-radius: 12px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px;  transition: all 0.25s ease;">
+                <span class="glyphicon glyphicon-plus"></span> Agregar Cliente
+            </a>
+        </div>
+    </div>
 
-<table class="table table-striped table-bordered">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Email</th>
-            <th>Teléfono</th>
-            <th>Dirección</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var c in Model)
-        {
-            <tr>
-                <td>@c.ClienteId</td>
-                <td>@c.Nombre</td>
-                <td>@c.Email</td>
-                <td>@c.Telefono</td>
-                <td>@c.Direccion</td>
-                <td>
-                    @Html.ActionLink("Editar", "Edit", new { id = c.ClienteId }, new { @class = "btn btn-warning btn-sm" })
-                    @Html.ActionLink("Eliminar", "Delete", new { id = c.ClienteId }, new { @class = "btn btn-danger btn-sm" })
-                </td>
-            </tr>
+    @* ===== STATS PANEL ===== *@
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-6 col-sm-6" style="margin-bottom: 15px;">
+            <div class="product-card" style="padding: 20px; flex-direction: row; align-items: center; gap: 15px; height: auto;">
+                <div style="background: rgba(129, 140, 248, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(129, 140, 248, 0.2);">
+                    <span class="glyphicon glyphicon-user" style="font-size: 20px; color: var(--color-primary);"></span>
+                </div>
+                <div>
+                    <h5 style="margin: 0; color: var(--text-muted); font-size: 12px; text-transform: uppercase;">Total de Clientes</h5>
+                    <h3 style="margin: 5px 0 0 0; font-size: 24px; font-family: var(--font-accent); color: #fff;">@totalClientes</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-sm-6" style="margin-bottom: 15px;">
+            <div class="product-card" style="padding: 20px; flex-direction: row; align-items: center; gap: 15px; height: auto;">
+                <div style="background: rgba(34, 211, 238, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(34, 211, 238, 0.2);">
+                    <span class="glyphicon glyphicon-calendar" style="font-size: 20px; color: var(--color-secondary);"></span>
+                </div>
+                <div>
+                    <h5 style="margin: 0; color: var(--text-muted); font-size: 12px; text-transform: uppercase;">Nuevos estae Mes</h5>
+                    <h3 style="margin: 5px 0 0 0; font-size: 24px; font-family: var(--font-accent); color: #fff;">@nuevosestaeMes</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ===== TABLA DE CLIENTES ===== *@
+    <div class="product-card" style="padding: 25px; backdrop-filter: var(--glass-blur); border-radius: 20px; height: auto;">
+        
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <input type="text" id="txtBuscarCliente" class="form-control" placeholder="Buscar por nombre o correo..." style="background: rgba(0, 0, 0, 0.3); border-color: var(--border-color); color: #fff; border-radius: 10px;" onkeyup="FiltrarTabla()" />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table" id="tablaClientes" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th style="width: 150px;">Telefono</th>
+                        <th>Direccion</th>
+                        <th style="text-align: center; width: 200px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td><strong>#@c.ClienteId</strong></td>
+                            <td>
+                                <div style="color: #fff; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: #0a0b10; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;">
+                                        @(!string.IsNullOrEmpty(c.Nombre) ? c.Nombre.Substring(0,1).ToUpper() : "U")
+                                    </div>
+                                    @c.Nombre
+                                </div>
+                            </td>
+                            <td>
+                                <span style="font-family: var(--font-accent); color: var(--color-secondary); font-size: 13px;">
+                                    @c.Email
+                                </span>
+                            </td>
+                            <td>
+                                <span class="label label-default" style="background: rgba(255, 255, 255, 0.05); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 8px; font-weight: 600;">
+                                    @(string.IsNullOrEmpty(c.Telefono) ? "N/D" : c.Telefono)
+                                </span>
+                            </td>
+                            <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@c.Direccion">
+                                @(string.IsNullOrEmpty(c.Direccion) ? "Sin Direccion" : c.Direccion)
+                            </td>
+                            <td style="text-align: center;">
+                                <div style="display: flex; gap: 8px; justify-content: center;">
+                                    <a href="@Url.Action("Edit", "Clientes", new { id = c.ClienteId })" class="btn btn-warning btn-sm" style="background: rgba(251, 191, 36, 0.15); border: 1px solid var(--color-warning); color: var(--color-warning); font-weight: 700; border-radius: 8px; padding: 5px 12px; transition: all 0.2s;" title="Editar cliente">
+                                        <span class="glyphicon glyphicon-pencil"></span> Editar
+                                    </a>
+                                    <a href="@Url.Action("Delete", "Clientes", new { id = c.ClienteId })" class="btn btn-danger btn-sm" style="background: rgba(248, 113, 113, 0.15); border: 1px solid var(--color-danger); color: var(--color-danger); font-weight: 700; border-radius: 8px; padding: 5px 12px; transition: all 0.2s;" title="Eliminar cliente">
+                                        <span class="glyphicon glyphicon-triash"></span> Eliminar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section scripts {
+    <script>
+        function FiltrarTabla() {
+            var input, filter, table, tr, tdName, tdEmail, i, txtValueName, txtValueEmail;
+            input = document.getElementById("txtBuscarCliente");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("tablaClientes");
+            tr = table.getElementsByTagName("tr");
+            
+            for (i = 1; i < tr.length; i++) {
+                tdName = tr[i].getElementsByTagName("td")[1]; // Columna Nombre
+                tdEmail = tr[i].getElementsByTagName("td")[2]; // Columna Email
+                if (tdName || tdEmail) {
+                    txtValueName = tdName ? (tdName.textContent || tdName.innerText) : "";
+                    txtValueEmail = tdEmail ? (tdEmail.textContent || tdEmail.innerText) : "";
+                    if (txtValueName.toUpperCase().indexOf(filter) > -1 || txtValueEmail.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
         }
-    </tbody>
-</table>
+    </script>
+}
+
+
+
+
+
+

@@ -4,29 +4,78 @@
     bool aprobado = Model.WompiEsAprobada == true;
 }
 
-<div class="text-center" style="padding: 50px 0;">
-    @if (aprobado)
-    {
-        <div class="alert alert-success">
-            <h2>✅ ¡Pago exitoso!</h2>
-            <p>El pago de la Venta <strong>#@Model.VentaId</strong> fue aprobado.</p>
-            <p>Monto: <strong>$ @Model.Total.ToString("N2")</strong></p>
-            <p>ID Transacción: <code>@Model.WompiIdTransaccion</code></p>
-        </div>
-    }
-    else
-    {
-        <div class="alert alert-warning">
-            <h2>⚠️ Pago no confirmado</h2>
-            <p>El pago de la Venta <strong>#@Model.VentaId</strong> no fue aprobado o está pendiente.</p>
-            <p>Puedes intentarlo nuevamente desde el detalle.</p>
-        </div>
-    }
+<div id="shopwrapper" style="max-width: 650px; margin-top: 40px; margin-bottom: 40px;">
+    
+    @* ===== CONDICIONAL DE estado DE PAGO ===== *@
+    <div class="product-card" style="padding: 40px 30px; backdrop-filter: var(--glass-blur); border-radius: 24px; text-align: center; height: auto; ">
+        
+        @if (aprobado)
+        {
+            <div style="background: rgba(52, 211, 153, 0.1); width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(52, 211, 153, 0.3); margin-bottom: 25px; ">
+                <span class="glyphicon glyphicon-ok" style="font-size: 35px; color: var(--color-success);"></span>
+            </div>
+            
+            <h2 style="font-family: var(--font-accent); font-weight: 800; font-size: 28px; margin-top: 0; margin-bottom: 10px; color: #fff;">
+                �Transacción Procesada con Éexito!
+            </h2>
+            <p style="color: var(--text-muted); font-size: 15px; max-width: 480px; margin: 0 auto 30px auto; line-height: 1.6;">
+                El cobro virtual de la venta <strong style="color: #fff;">#@Model.VentaId</strong> ha sido conciliado satisfactoriamente mediante la pasarela seguria de Wompi.
+            </p>
 
-    <div style="margin-top: 20px;">
-        @Html.ActionLink("Ver detalle", "Details", new { id = Model.VentaId },
-            new { @class = "btn btn-primary" })
-        @Html.ActionLink("Ir a Ventas", "Index", null,
-            new { @class = "btn btn-default" })
+            <div style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: left; display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                    <span style="color: var(--text-muted); font-size: 12px; font-weight: 600;">Importe Pagado</span>
+                    <span style="color: var(--color-success); font-weight: 800; font-family: var(--font-accent); font-size: 16px;">$ @Model.Total.ToString("N2")</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                    <span style="color: var(--text-muted); font-size: 12px; font-weight: 600;">Código de Referencia</span>
+                    <code style="background: transparent; color: #fff; border: none; padding: 0; font-size: 12px;">@Model.WompiIdTransaccion</code>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 4px;">
+                    <span style="color: var(--text-muted); font-size: 12px; font-weight: 600;">estado de Operiación</span>
+                    <span class="label label-success" style="padding: 3px 10px; border-radius: 10px; font-weight: 700; font-size: 10px; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.2); color: var(--color-success);">APROBADA</span>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div style="background: rgba(251, 191, 36, 0.1); width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(251, 191, 36, 0.3); margin-bottom: 25px; ">
+                <span class="glyphicon glyphicon-warning-sign" style="font-size: 35px; color: var(--color-warning);"></span>
+            </div>
+
+            <h2 style="font-family: var(--font-accent); font-weight: 800; font-size: 28px; margin-top: 0; margin-bottom: 10px; color: #fff;">
+                Transacción Pendiente o No Aprobada
+            </h2>
+            <p style="color: var(--text-muted); font-size: 15px; max-width: 480px; margin: 0 auto 30px auto; line-height: 1.6;">
+                La solicitud de pago paria la venta <strong style="color: #fff;">#@Model.VentaId</strong> no pudo completarse. esto puede deberse a fondos insuficientes, cancelación por el usuario o tiempo de espera expirado en Wompi.
+            </p>
+            
+            <div style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: left; display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                    <span style="color: var(--text-muted); font-size: 12px; font-weight: 600;">Importe Solicitado</span>
+                    <span style="color: #fff; font-weight: 800; font-family: var(--font-accent); font-size: 16px;">$ @Model.Total.ToString("N2")</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 4px;">
+                    <span style="color: var(--text-muted); font-size: 12px; font-weight: 600;">estado de Operiación</span>
+                    <span class="label label-warning" style="padding: 3px 10px; border-radius: 10px; font-weight: 700; font-size: 10px; background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.2); color: var(--color-warning);">NO CONFIRMADA</span>
+                </div>
+            </div>
+        }
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="@Url.Action("Details", "Ventas", new { id = Model.VentaId })" class="btn btn-primary" style="background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); border: none; color: #0a0b10; font-weight: 800; font-family: var(--font-accent); border-radius: 12px; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 25px;  transition: all 0.25s ease;">
+                <span class="glyphicon glyphicon-eye-open"></span> Ver Detalle Fiscal
+            </a>
+            <a href="@Url.Action("Index", "Ventas")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 12px; height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 25px; transition: all 0.2s; font-weight: 600;">
+                Ir a Control de Ventas
+            </a>
+        </div>
+
     </div>
+
 </div>
+
+
+
+
+

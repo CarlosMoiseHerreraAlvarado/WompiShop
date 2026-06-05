@@ -1,31 +1,229 @@
-﻿@{
-    ViewBag.Title = "Home Page";
+@model IEnumerable<wompi.Models.Producto>
+@{
+    ViewBag.Title = "Wompi Shop - Inicio";
+    var categorias = ViewBag.Categorias as List<wompi.Models.Categoria>;
 }
 
-<div class="jumbotron">
-    <h1>ASP.NET</h1>
-    <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-    <p><a href="https://asp.net" class="btn btn-primary btn-lg">Learn more &raquo;</a></p>
+<style>
+    /* Hero Banner Premium */
+    .hero-banner {
+        background: linear-gradient(135deg, var(--color-gradient-start) 0%, var(--color-primary) 100%);
+        border-radius: var(--radius-xl);
+        padding: 60px 40px;
+        color: white;
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 50px;
+        box-shadow: var(--shadow-colored);
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-banner::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+        transform: rotate(30deg);
+        pointer-events: none;
+    }
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        letter-spacing: -1px;
+    }
+    .hero-subtitle {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .btn-hero {
+        background: white;
+        color: var(--color-primary);
+        font-size: 1.1rem;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 700;
+        box-shadow: var(--shadow-md);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .btn-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        color: var(--color-primary-hover);
+        text-decoration: none;
+    }
+
+    /* Section Titles */
+    .section-title {
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .section-title span {
+        color: var(--color-primary);
+    }
+
+    /* Category Cards */
+    .category-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 30px 20px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        display: block;
+        text-decoration: none !important;
+        color: var(--text-main);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 20px;
+    }
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+    .category-icon {
+        font-size: 40px;
+        color: var(--color-primary);
+        margin-bottom: 15px;
+        opacity: 0.8;
+    }
+
+    /* Ofertas Badge */
+    .oferta-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-weight: 800;
+        font-size: 0.8rem;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+        z-index: 10;
+        letter-spacing: 1px;
+    }
+</style>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+    <h1 class="hero-title">Tu Empresa Equipada al Maximo</h1>
+    <p class="hero-subtitle">Encuentra la mejor tecnologia suministros y soluciones integrales para potenciar el crecimiento de tu negocio hoy mismo.</p>
+    <a href="@Url.Action("Index", "Tienda")" class="btn btn-hero">
+        <span class="glyphicon glyphicon-shopping-cart"></span> Explorar Catalogo Completo
+    </a>
 </div>
 
+<!-- CATEGORIAS DESTACADAS -->
+<h2 class="section-title">
+    <span class="glyphicon glyphicon-th-large"></span> Compra por Categoria
+</h2>
 <div class="row">
-    <div class="col-md-4">
-        <h2>Getting started</h2>
-        <p>
-            ASP.NET MVC gives you a powerful, patterns-based way to build dynamic websites that
-            enables a clean separation of concerns and gives you full control over markup
-            for enjoyable, agile development.
-        </p>
-        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301865">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Get more libraries</h2>
-        <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
-        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Web Hosting</h2>
-        <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
-        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
-    </div>
+    @if (categorias != null && categorias.Any())
+    {
+        foreach (var cat in categorias)
+        {
+            <div class="col-md-3 col-sm-6">
+                <a href="@Url.Action("Index", "Tienda", new { categoriaId = cat.CategoriaId })" class="category-card">
+                    <div class="category-icon">
+                        <span class="glyphicon glyphicon-tag"></span>
+                    </div>
+                    <h4 style="font-weight: 700; margin: 0;">@cat.Nombre</h4>
+                    <p class="text-muted" style="margin-top: 5px; font-size: 0.9em;">Ver productos</p>
+                </a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-muted">No hay categorías disponibles.</div>
+    }
 </div>
+
+<hr style="margin: 40px 0; border-color: var(--border-color);" />
+
+<!-- OFERTAS ESPECIALES -->
+<h2 class="section-title">
+    <span class="glyphicon glyphicon-flash"></span> Ofertas Especiales
+</h2>
+<p class="text-muted" style="margin-bottom: 25px; font-size: 1.1em;">Aprovecha estos descuentos exclusivos por tiempo limitado.</p>
+
+<div class="row">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
+                <div class="panel panel-default product-card" style="height: 100%; position: relative;">
+                    <!-- Etiqueta de Oferta -->
+                    <div class="oferta-badge">OFERTA</div>
+
+                    <div class="panel-body" style="text-align: center; padding: 30px 20px; display: flex; flex-direction: column; height: 100%;">
+                        <a href="@Url.Action("Detalle", "Tienda", new { id = item.ProductoId })" style="display:block; text-decoration:none; color:inherit;">
+                            <div class="product-image-container" style="background: transparent; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 15px; padding: 10px;">
+                                @if (!string.IsNullOrEmpty(item.ImagenUrl))
+                                {
+                                    <img src="@item.ImagenUrl" alt="@item.Nombre" style="max-width:100%; max-height:200px; object-fit:contain;"/>
+                                }
+                                else
+                                {
+                                    <span class="glyphicon glyphicon-picture" style="font-size: 40px; color: #ced4da;"></span>
+                                }
+                            </div>
+                        </a>
+                        
+                        <a href="@Url.Action("Detalle", "Tienda", new { id = item.ProductoId })" style="text-decoration:none; color:inherit;">
+                            <h4 style="font-weight: 600; min-height: 40px; margin-bottom: 10px; color: var(--text-main);">@item.Nombre</h4>
+                        </a>
+                        <p class="text-muted" style="font-size: 0.9em; margin-bottom: 15px; flex-grow: 1;">
+                            @(item.Descripcion != null && item.Descripcion.Length > 80 ? item.Descripcion.Substring(0, 80) + "..." : item.Descripcion)
+                        </p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                                <div style="text-align: left;">
+                                    <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.9em; display: block;">
+                                        $@item.Precio.ToString("0.00")
+                                    </span>
+                                    <span style="font-size: 1.4em; font-weight: 800; color: var(--danger-color);">
+                                        $@((item.PrecioOferta ?? item.Precio).ToString("0.00"))
+                                    </span>
+                                </div>
+                                <button class="btn btn-primary btn-sm" style="border-radius: 50px; font-weight:bold; padding: 8px 15px;" 
+                                        onclick="addToCart(@item.ProductoId, '@HttpUtility.JavaScriptStringEncode(item.Nombre)', @((item.PrecioOferta ?? item.Precio).ToString(System.Globalization.CultureInfo.InvariantCulture)), @item.Stock, '@HttpUtility.JavaScriptStringEncode(item.ImagenUrl ?? "")')">
+                                    <span class="glyphicon glyphicon-shopping-cart"></span> Agregar
+                                </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+         <div class="col-12 text-muted">No hay ofertas disponibles en este momento.</div>
+    }
+</div>
+
+<div class="text-center" style="margin-top: 20px;">
+    <a href="@Url.Action("Index", "Tienda")" class="btn btn-default" style="border-radius: 50px; padding: 10px 30px; font-weight: 600;">
+        Ver todos los productos <span class="glyphicon glyphicon-arrow-right" style="margin-left: 5px;"></span>
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+        // La lógica del carrito ya está en _Layout.cshtml de forma global
+    </script>
+}

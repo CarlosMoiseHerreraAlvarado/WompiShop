@@ -1,0 +1,95 @@
+﻿@model wompi.Models.Categoria
+@{
+    ViewBag.Title = "Eliminar Categoria";
+}
+
+<div id="shopwrapper" style="max-width: 800px; margin-top: 20px; margin-bottom: 50px;">
+
+    @* ===== HEADER ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title" style="color: #1e293b; font-weight: 800;">
+                <span class="glyphicon glyphicon-triash" style="color: #ef4444;"></span>
+                Eliminar Categoria
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0; color: #64748b;">Verifica los Detalles antes de borriar estae registro</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Index", "Categorias")" class="btn btn-default" style="background: #f8fafc; color: #333; border: 1px solid #e2e8f0; border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver
+            </a>
+        </div>
+    </div>
+
+    @* ===== ERROR MESSAGE ===== *@
+    @if (TempData["ErrorDelete"] != null)
+    {
+        <div class="alert alert-danger" style="border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;">
+            <span class="glyphicon glyphicon-exclamation-sign" style="font-size: 20px;"></span>
+            <div style="font-weight: 600;">@TempData["ErrorDelete"]</div>
+        </div>
+    }
+
+    @* ===== CONFIRMATION CARD ===== *@
+    <div class="product-card" style="background: #fff; border: 1px solid #fecaca; padding: 30px; border-radius: 20px; height: auto;">
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="background: #fef2f2; width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #fecaca; margin-bottom: 15px;">
+                <span class="glyphicon glyphicon-warning-sign" style="font-size: 35px; color: #ef4444;"></span>
+            </div>
+            <h3 style="color: #1e293b; font-weight: 800; margin-top: 0;">Estas seguro de eliminar esto?</h3>
+            <p style="color: #64748b; font-size: 15px; max-width: 500px; margin: 0 auto;">Esta accion es irreversible y podra afectar los productos asociados a esta categoria si no es gestionada correctamente.</p>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+            <h4 style="margin-top: 0; margin-bottom: 20px; color: #1e293b; font-weight: 700; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">Detalles de la Categoria</h4>
+            
+            <dl class="dl-horizontal" style="margin-bottom: 0;">
+                <dt style="color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">ID</dt>
+                <dd style="color: #1e293b; font-weight: 700; font-size: 15px; margin-bottom: 15px;">#@Model.CategoriaId</dd>
+
+                <dt style="color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">Nombre</dt>
+                <dd style="color: #1e293b; font-weight: 600; font-size: 15px; margin-bottom: 15px;">@Model.Nombre</dd>
+
+                <dt style="color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">Descripción</dt>
+                <dd style="color: #64748b; font-size: 14px; margin-bottom: 15px;">@(string.IsNullOrEmpty(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)</dd>
+
+                <dt style="color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px;">estado</dt>
+                <dd style="margin-bottom: 0;">
+                    @if (Model.Activa)
+                    {
+                        <div style="display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; padding: 4px 10px; border-radius: 20px; margin-top: 5px;">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #10b981; display: inline-block;"></span>
+                            <span style="color: #047857; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">ACTIVA</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="display: inline-flex; align-items: center; gap: 6px; background: #fef2f2; padding: 4px 10px; border-radius: 20px; margin-top: 5px;">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #ef4444; display: inline-block;"></span>
+                            <span style="color: #b91c1c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">INACTIVA</span>
+                        </div>
+                    }
+                </dd>
+            </dl>
+        </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <a href="@Url.Action("Index", "Categorias")" class="btn btn-default" style="background: #fff; color: #333; border-color: #cbd5e1; border-radius: 8px; height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 30px; transition: all 0.2s; font-weight: 600;">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger" style="background: #ef4444; border-color: #dc2626; color: #fff; font-weight: 700; border-radius: 8px; height: 46px; padding: 0 30px; transition: all 0.25s;">
+                    <span class="glyphicon glyphicon-triash" style="margin-right: 5px;"></span> Si, Eliminar Definitivamente
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+
+
+

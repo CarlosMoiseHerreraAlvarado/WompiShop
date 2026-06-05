@@ -1,43 +1,438 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="es">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - Mi aplicación ASP.NET</title>
+    <title>@ViewBag.Title - Wompi Shop</title>
+    
+    <!-- Premium Fonts - Inter for formal corporiate look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .footer-formal {
+            margin-top: 50px;
+            padding: 20px 0;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        /* Ajuste para evitar que el navbar colapse en dos lineas */
+        @@media (min-width: 768px) {
+            .navbar-nav > li > a {
+                padding-left: 9px !important;
+                padding-right: 9px !important;
+            }
+            .navbar-brand {
+                padding-left: 5px !important;
+                padding-right: 10px !important;
+            }
+        }
+
+        /* Rediseño Navbar E-commerce */
+        .navbar-top-ecommerce {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            padding: 15px 0;
+            position: relative;
+            z-index: 1050;
+        }
+        .ecommerce-header-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .ecommerce-brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ecommerce-brand:hover {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        .ecommerce-search {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 30px;
+        }
+        .ecommerce-search .form-control {
+            border-radius: 25px 0 0 25px;
+            padding: 20px 20px;
+            font-size: 15px;
+            box-shadow: none;
+            border: 2px solid var(--color-primary);
+        }
+        .ecommerce-search .btn {
+            border-radius: 0 25px 25px 0;
+            padding: 9px 25px;
+            background: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+        .ecommerce-user-cart {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        .navbar-bottom-ecommerce {
+            background-color: var(--color-primary);
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 0;
+            min-height: 45px;
+        }
+        .navbar-bottom-ecommerce .navbar-nav > li > a {
+            color: #ffffff !important;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 14px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+        .navbar-bottom-ecommerce .navbar-nav > li > a:hover,
+        .navbar-bottom-ecommerce .navbar-nav > li.open > a {
+            background-color: rgba(0,0,0,0.2) !important;
+        }
+        
+        @@media (max-width: 768px) {
+            .ecommerce-header-flex { flex-direction: column; gap: 15px; }
+            .ecommerce-search { margin: 0; width: 100%; }
+        }
+    </style>
 </head>
 <body>
-    <div class="navbar navbar-inverse navbar-fixed-top">
-        <div class="container">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                @Html.ActionLink("Nombre de la aplicación", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            </div>
-            <div class="navbar-collapse collapse">
-                <ul class="nav navbar-nav">
-                    <li>@Html.ActionLink("Inicio", "Index", "Home")</li>
-                    <li>@Html.ActionLink("Acerca de", "About", "Home")</li>
-                    <li>@Html.ActionLink("Contacto", "Contact", "Home")</li>
-                </ul>
+    <!-- NIVEL 1: Top Bar (Blanco) -->
+    <div class="navbar-top-ecommerce">
+        <div class="container ecommerce-header-flex">
+            <!-- Logo -->
+            <a href="@Url.Action("Index", "Home")" class="ecommerce-brand">
+                <span class="glyphicon glyphicon-shopping-cart"></span> WOMPI SHOP
+            </a>
+
+            <!-- Buscador -->
+            <form action="@Url.Action("Index", "Tienda")" method="get" class="ecommerce-search">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Buscar productos en toda la tienda...">
+                    <span class="input-group-btn">
+                        <button class="btn btn-primary" type="submit">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </span>
+                </div>
+            </form>
+
+            <!-- Iconos de Usuario y Carrito -->
+            <div class="ecommerce-user-cart">
+                <!-- Usuario / Login -->
+                <div style="display: flex; flex-direction: column; align-items: flex-end; font-size: 13px;">
+                    @if (Session["UsuarioId"] != null)
+                    {
+                        <span style="font-weight: 600; color: #333;">Hola, @Session["UsuarioNombre"]</span>
+                        <a href="@Url.Action("Logout", "Autenticacion")" style="color: var(--color-primary); text-decoration: none; font-weight: 600;">Cerrar Sesion</a>
+                    }
+                    else
+                    {
+                        <span style="color: #666; font-weight: 500;">Bienvenido</span>
+                        <a href="@Url.Action("Login", "Autenticacion")" style="color: var(--color-primary); text-decoration: none; font-weight: 700; font-size: 14px;">Iniciar Sesion</a>
+                    }
+                </div>
+
+                <!-- Carrito -->
+                <div class="dropdown" id="cartDropdownContainer">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="text-decoration: none; color: #333; display: flex; align-items: center; gap: 8px;">
+                        <span class="glyphicon glyphicon-shopping-cart" style="font-size: 28px;"></span>
+                        <span class="badge" id="globalCartCount" style="background-color: var(--color-primary); position: absolute; top: -5px; right: -10px; border: 2px solid #fff;">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-right" style="width: 350px; padding: 15px; margin-top: 15px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <li><strong style="font-size: 16px; border-bottom: 1px solid #eee; display: block; padding-bottom: 10px; margin-bottom: 10px;">Bolsa de compras</strong></li>
+                        <li id="globalCartItems" style="max-height: 250px; overflow-y: auto;">
+                            <div class="text-center text-muted" style="padding: 20px 0;">Tu bolsa esta vacia</div>
+                        </li>
+                        <li role="separator" class="divider"></li>
+                        <li>
+                            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; margin-bottom: 15px;">
+                                <span>Subtotal:</span>
+                                <span id="globalCartTotal">$0.00</span>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <a href="@Url.Action("Carrito", "Tienda")" class="btn btn-default" style="flex: 1; font-weight: bold;">Ver Carrito</a>
+                                <a href="@Url.Action("Checkout", "Tienda")" class="btn btn-success" id="btnGlobalCheckout" style="flex: 1; font-weight: bold; background: var(--color-primary); border-color: var(--color-primary);">Pagar</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- NIVEL 2: Bottom Menu (Morado) -->
+    <nav class="navbar navbar-default navbar-static-top navbar-bottom-ecommerce">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-bottom" aria-expanded="false" style="border-color: rgba(255,255,255,0.5);">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar" style="background-color: #fff;"></span>
+                    <span class="icon-bar" style="background-color: #fff;"></span>
+                    <span class="icon-bar" style="background-color: #fff;"></span>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar-bottom">
+                <ul class="nav navbar-nav">
+                    <li><a href="@Url.Action("Index", "Home")">INICIO</a></li>
+                    @Html.Action("MenuCategorias", "Tienda")
+                    <li><a href="@Url.Action("Ofertas", "Tienda")">OFERTAS</a></li>
+                    @if (Session["Rol"] as string == "Admin")
+                    {
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                                ADMINISTRACION <span class="caret"></span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a href="@Url.Action("Index", "Productos")" style="color: #333 !important; text-transform: none;">Productos</a></li>
+                                <li><a href="@Url.Action("Index", "Categorias")" style="color: #333 !important; text-transform: none;">Categorias</a></li>
+                                <li><a href="@Url.Action("Index", "Campanias")" style="color: #333 !important; text-transform: none;">Colecciones de Ofertas</a></li>
+                                <li role="separator" class="divider"></li>
+                                <li><a href="@Url.Action("Index", "Usuarios")" style="color: #333 !important; text-transform: none;">Usuarios</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
     <div class="container body-content">
         @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - Mi aplicación ASP.NET</p>
+        
+        <footer class="footer-formal">
+            <p>&copy; @DateTime.Now.Year - <strong>Wompi Shop</strong> &bull; Sistema Administriativo y Tienda</p>
         </footer>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="customToast" style="display:none; position: fixed; bottom: 30px; right: 30px; background: #a855f7; color: white; padding: 15px 25px; border-radius: 8px;  z-index: 9999; font-weight: bold; font-size: 15px; transition: opacity 0.3s ease;">
+        <span class="glyphicon glyphicon-info-sign" style="margin-right: 10px;"></span>
+        <span id="customToastMsg"></span>
     </div>
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
+    <script>
+        // Logica global del carrito de compras (sin tildes)
+        var globalCart = {};
+
+        $(document).ready(function() {
+            try {
+                var storedCart = localStorage.getItem('wompishop_cart');
+                if (storedCart) {
+                    globalCart = JSON.parse(storedCart);
+                    // Validacion de seguridad: si algun item esta corrupto (cantidad es nula o NaN), limpiar
+                    var isCorrupt = false;
+                    for (var key in globalCart) {
+                        if (isNaN(globalCart[key].cantidad) || globalCart[key].cantidad === null || globalCart[key].precio === null || globalCart[key].precio === undefined) {
+                            isCorrupt = true;
+                        }
+                    }
+                    if (isCorrupt) {
+                        console.warn("Carrito corrupto detectado, reseteando...");
+                        globalCart = {};
+                        saveGlobalCart();
+                    }
+                }
+            } catch (e) {
+                console.error("Error al cargar carrito:", e);
+                globalCart = {};
+                saveGlobalCart();
+            }
+
+            renderGlobalCart(); // Renderizar inmediatamente paria mostrar los items
+
+            validarCarritoGlobalBackground();
+            setInterval(validarCarritoGlobalBackground, 10000); // Revisar cada 10 segundos
+            
+            // Evitar que el dropdown se cierre al hacer clic adentro (paria sumar/restar items)
+            $('.dropdown-menu').on('click', function(e) {
+                if($(this).parent().attr('id') === 'cartDropdownContainer') {
+                    e.stopPropagation();
+                }
+            });
+        });
+
+        function addToCart(id, nombre, precio, stock, imagenUrl) {
+            try {
+                console.log("Intentando agregar al carrito: ", id, nombre, precio, stock, imagenUrl);
+                
+                // Aseguriarnos que el stock es un numero valido, si viene vacio o corrupto lo tomamos como 0
+                var parsedStock = parseInt(stock);
+                if (isNaN(parsedStock)) parsedStock = 0;
+                
+                // Siempre actualiza los datos con la informacion mas reciente del servidor
+                if (!globalCart[id] || isNaN(globalCart[id].cantidad)) {
+                    globalCart[id] = { id: id, cantidad: 0 };
+                }
+                
+                globalCart[id].nombre = nombre;
+                globalCart[id].precio = parseFloat(precio);
+                globalCart[id].stock = parsedStock;
+                globalCart[id].imagenUrl = imagenUrl || '';
+                
+                if (globalCart[id].cantidad < globalCart[id].stock) {
+                    globalCart[id].cantidad++;
+                    saveGlobalCart();
+                    renderGlobalCart();
+                    
+                    if (!$('#cartDropdownContainer').hasClass('open')) {
+                        $('#cartDropdownContainer > a').dropdown('toggle');
+                        setTimeout(function() {
+                            if ($('#cartDropdownContainer').hasClass('open')) {
+                                $('#cartDropdownContainer > a').dropdown('toggle');
+                            }
+                        }, 2000);
+                    }
+                } else {
+                    showToast("No se puede agregar. Cantidad en carrito (" + globalCart[id].cantidad + ") alcanza o superia el stock disponible (" + globalCart[id].stock + ").");
+                }
+            } catch (e) {
+                console.error("Error en addToCart:", e);
+                showToast("Ocurrio un error al agregar el producto. Revise la consola paria mas detalles.");
+            }
+        }
+
+        function changeQty(id, delta) {
+            if (!globalCart[id]) return;
+            globalCart[id].cantidad += delta;
+            
+            if (globalCart[id].cantidad <= 0) {
+                delete globalCart[id];
+            } else if (globalCart[id].cantidad > globalCart[id].stock) {
+                globalCart[id].cantidad = globalCart[id].stock;
+                showToast("Stock maximo alcanzado paria estae producto.");
+            }
+            
+            saveGlobalCart();
+            renderGlobalCart();
+        }
+
+        function saveGlobalCart() {
+            localStorage.setItem('wompishop_cart', JSON.stringify(globalCart));
+        }
+
+        function renderGlobalCart() {
+            var ids = Object.keys(globalCart);
+            var itemsContainer = document.getElementById('globalCartItems');
+            var totalDisplay = document.getElementById('globalCartTotal');
+            var badge = document.getElementById('globalCartCount');
+            var btnCheckout = document.getElementById('btnGlobalCheckout');
+            var total = 0;
+            var totalUnits = 0;
+
+            if (!ids.length) {
+                itemsContainer.innerHTML = '<div class="text-center text-muted" style="padding: 20px 0;"><span class="glyphicon glyphicon-shopping-cart" style="font-size: 24px; display: block; margin-bottom: 10px; color: #ccc;"></span>Tu bolsa esta vacia</div>';
+                totalDisplay.textContent = '$0.00';
+                badge.textContent = '0';
+                btnCheckout.setAttribute('disabled', 'disabled');
+                return;
+            }
+
+            var html = '';
+            ids.forEach(function(id) {
+                var it = globalCart[id];
+                var sub = it.precio * it.cantidad;
+                total += sub;
+                totalUnits += it.cantidad;
+                
+                var imgMini = it.imagenUrl ? '<img src="' + it.imagenUrl + '" style="width: 45px; height: 45px; object-fit: contain; border-radius: 4px; border: 1px solid #eee; margin-right: 12px; background: white; padding: 2px;" />' : '<div style="width: 45px; height: 45px; background: #f8fafc; border: 1px solid #eee; border-radius: 4px; margin-right: 12px; display: flex; align-items: center; justify-content: center; color: #ccc;"><span class="glyphicon glyphicon-picture" style="font-size: 16px;"></span></div>';
+                
+                html += '<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f9f9f9; padding: 8px 0; font-size: 13px;">' +
+                            '<div style="display: flex; flex: 1; align-items: center; padding-right: 10px;">' +
+                                imgMini +
+                                '<div style="flex: 1;">' +
+                                    '<div style="font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px;" title="' + it.nombre + '">' + it.nombre + '</div>' +
+                                    '<div class="text-muted">$' + it.precio.toFixed(2) + ' c/u</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div style="display: flex; align-items: center; background: #f8fafc; border-radius: 4px; border: 1px solid #e9ecef; overflow: hidden;">' +
+                                '<button onclick="changeQty(' + id + ',-1)" style="border: none; background: transparent; padding: 2px 8px; font-weight: bold; color: #555;">-</button>' +
+                                '<span style="padding: 2px 5px; font-weight: bold; min-width: 20px; text-align: center;">' + it.cantidad + '</span>' +
+                                '<button onclick="changeQty(' + id + ',1)" style="border: none; background: transparent; padding: 2px 8px; font-weight: bold; color: #555;">+</button>' +
+                            '</div>' +
+                            '<div style="font-weight: bold; padding-left: 10px; width: 60px; text-align: right;">$' + sub.toFixed(2) + '</div>' +
+                        '</div>';
+            });
+
+            itemsContainer.innerHTML = html;
+            totalDisplay.textContent = '$' + total.toFixed(2);
+            badge.textContent = totalUnits;
+            btnCheckout.removeAttribute('disabled');
+        }
+
+        function validarCarritoGlobalBackground() {
+            var ids = Object.keys(globalCart).map(Number);
+            if (ids.length > 0) {
+                $.ajax({
+                    type: 'POST',
+                    url: '/Tienda/ValidarCarrito',
+                    data: { ids: ids },
+                    triaditional: true,
+                    success: function(activos) {
+                        var cambio = false;
+                        ids.forEach(function(id) {
+                            if (activos.indexOf(id) === -1) {
+                                delete globalCart[id];
+                                cambio = true;
+                            }
+                        });
+                        if (cambio) {
+                            saveGlobalCart();
+                            if (typeof cart !== 'undefined' && typeof saveCart === 'function') {
+                                for(var key in cart) {
+                                    if(typeof globalCart[key] === 'undefined') delete cart[key];
+                                }
+                            }
+                            showToast("Algunos productos de tu bolsa ya no estan disponibles y fueron removidos.");
+                            renderGlobalCart();
+                            if (typeof renderFullCart === 'function') renderFullCart();
+                            if (typeof renderCart === 'function') renderCart();
+                            if (typeof calcularTotalCheckout === 'function') calcularTotalCheckout();
+                        }
+                    }
+                });
+            }
+        }
+
+        function showToast(msg) {
+            var toast = document.getElementById('customToast');
+            document.getElementById('customToastMsg').innerText = msg;
+            toast.style.display = 'block';
+            toast.style.opacity = '1';
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                setTimeout(function() { toast.style.display = 'none'; }, 300);
+            }, 4000);
+        }
+    </script>
+    
     @RenderSection("scripts", required: false)
 </body>
 </html>
+
+
+
+
+
+

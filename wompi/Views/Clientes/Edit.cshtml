@@ -3,35 +3,85 @@
     ViewBag.Title = "Editar Cliente";
 }
 
-<h2>Editar Cliente</h2>
-
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
-    @Html.HiddenFor(m => m.ClienteId)
-    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-
-    <div class="form-group">
-        @Html.LabelFor(m => m.Nombre)
-        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", maxlength = 100 })
-        @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "text-danger" })
-    </div>
-    <div class="form-group">
-        @Html.LabelFor(m => m.Email)
-        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", maxlength = 100 })
-        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
-    </div>
-    <div class="form-group">
-        @Html.LabelFor(m => m.Telefono)
-        @Html.TextBoxFor(m => m.Telefono, new { @class = "form-control", maxlength = 20 })
-        @Html.ValidationMessageFor(m => m.Telefono, "", new { @class = "text-danger" })
-    </div>
-    <div class="form-group">
-        @Html.LabelFor(m => m.Direccion)
-        @Html.TextBoxFor(m => m.Direccion, new { @class = "form-control", maxlength = 200 })
-        @Html.ValidationMessageFor(m => m.Direccion, "", new { @class = "text-danger" })
+<div id="shopwrapper" style="max-width: 700px; margin-top: 20px;">
+    
+    @* ===== HEADER ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title">
+                <span class="glyphicon glyphicon-pencil" style="color: var(--color-warning);"></span>
+                Editar Cliente
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0;">Actualiza el perfil y datos de contacto de @Model.Nombre</p>
+        </div>
+        <div class="header-right">
+            <a href="@Url.Action("Index", "Clientes")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver
+            </a>
+        </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-    @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-default" })
-}
+    @* ===== FORM GLASSMORPHISM ===== *@
+    <div class="product-card" style="padding: 30px; backdrop-filter: var(--glass-blur); border-radius: 20px; height: auto;">
+        
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ClienteId)
+            
+            if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" style="margin-bottom: 25px;">
+                    <span class="glyphicon glyphicon-exclamation-sign" style="margin-right: 5px;"></span>
+                    <strong>Por favor, corrija los siguientes errores:</strong>
+                    @Html.ValidationSummary(true, "", new { @class = "" })
+                </div>
+            }
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                @Html.LabelFor(m => m.Nombre, new { style = "color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;" })
+                @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Ej. Juan Alberto Pérez", maxlength = 100 })
+                @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "text-danger", style = "font-size: 12px; margin-top: 5px; display:block;" })
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        @Html.LabelFor(m => m.Email, new { style = "color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;" })
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", placeholder = "juan.perez@ejemplo.com", maxlength = 100 })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger", style = "font-size: 12px; margin-top: 5px; display:block;" })
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        @Html.LabelFor(m => m.Telefono, new { style = "color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;" })
+                        @Html.TextBoxFor(m => m.Telefono, new { @class = "form-control", placeholder = "Ej. 7777-1234", maxlength = 20 })
+                        @Html.ValidationMessageFor(m => m.Telefono, "", new { @class = "text-danger", style = "font-size: 12px; margin-top: 5px; display:block;" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                @Html.LabelFor(m => m.Direccion, new { style = "color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 6px;" })
+                @Html.TextBoxFor(m => m.Direccion, new { @class = "form-control", placeholder = "Colonia, Municipio, Departamento", maxlength = 200 })
+                @Html.ValidationMessageFor(m => m.Direccion, "", new { @class = "text-danger", style = "font-size: 12px; margin-top: 5px; display:block;" })
+            </div>
+
+            <hr style="border-color: var(--border-color); margin: 25px 0;" />
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <a href="@Url.Action("Index", "Clientes")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 25px; transition: all 0.2s; font-weight: 600;">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-warning" style="background: var(--color-warning); border-color: transparent; color: #0a0b10; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px;  transition: all 0.25s;">
+                    <span class="glyphicon glyphicon-save" style="margin-right: 5px;"></span> Guardar Cambios
+                </button>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+

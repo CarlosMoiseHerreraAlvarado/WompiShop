@@ -1,0 +1,134 @@
+﻿@model wompi.Models.Producto
+@{
+    ViewBag.Title = "Detalle de Producto";
+}
+
+<div id="shopwrapper" style="max-width: 800px; margin-top: 20px;">
+    
+    @* ===== HEADER ===== *@
+    <div class="shop-header" style="margin-bottom: 25px;">
+        <div class="header-left">
+            <h2 class="shop-title">
+                <span class="glyphicon glyphicon-info-sign" style="color: var(--color-primary);"></span>
+                Detalle del Producto
+            </h2>
+            <p class="cart-summary" style="margin: 5px 0 0 0;">Ficha técnica e información detallada del artículo #@Model.ProductoId</p>
+        </div>
+        <div class="header-right" style="display: flex; gap: 10px;">
+            <a href="@Url.Action("Edit", "Productos", new { id = Model.ProductoId })" class="btn btn-warning" style="background: rgba(251, 191, 36, 0.15); border: 1px solid var(--color-warning); color: var(--color-warning); font-weight: 700; border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-pencil" style="margin-right: 5px;"></span> Editar
+            </a>
+            <a href="@Url.Action("Index", "Productos")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; transition: all 0.2s;">
+                <span class="glyphicon glyphicon-arrow-left" style="margin-right: 5px;"></span> Volver
+            </a>
+        </div>
+    </div>
+
+    @* ===== DETALLE CON GLASSMORPHISM ===== *@
+    <div class="product-card" style="padding: 30px; backdrop-filter: var(--glass-blur); border-radius: 20px; height: auto;">
+        
+        <div class="row">
+            @* COLUMNA DATOS *@
+            <div class="col-md-7">
+                <h4 style="margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: #fff; font-family: var(--font-accent); font-weight: 800;">
+                    Información Generial
+                </h4>
+                
+                <div style="display: flex; flex-direction: column; gap: 18px;">
+                    <div>
+                        <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Nombre</span>
+                        <span style="font-size: 20px; color: #fff; font-weight: 800; font-family: var(--font-accent);">@Model.Nombre</span>
+                    </div>
+
+                    <div>
+                        <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Categoría</span>
+                        <span class="label label-default" style="background: rgba(129, 140, 248, 0.1); color: var(--color-primary); border: 1px solid rgba(129, 140, 248, 0.2); border-radius: 6px; padding: 5px 10px; font-weight: 600; display: inline-block; font-size: 11px;">
+                            @(Model.Categoria?.Nombre ?? "Sin categoría")
+                        </span>
+                    </div>
+
+                    <div>
+                        <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Descripción</span>
+                        <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin: 0; text-align: justify;">
+                            @(string.IsNullOrEmpty(Model.Descripcion) ? "estae producto no posee una descripción asignada en el cat�logo de inventario." : Model.Descripcion)
+                        </p>
+                    </div>
+
+                    <div class="row" style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin: 5px 0 0 0;">
+                        <div class="col-xs-6" style="border-right: 1px solid var(--border-color);">
+                            <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Precio Unitario</span>
+                            <span style="font-size: 24px; color: var(--color-secondary); font-weight: 800; font-family: var(--font-accent);">$@Model.Precio.ToString("N2")</span>
+                        </div>
+                        <div class="col-xs-6" style="padding-left: 20px;">
+                            <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">Disponibilidad (Stock)</span>
+                            @if (Model.Stock <= 0)
+                            {
+                                <span class="product-stock out" style="display: inline-block; margin-top: 5px; font-size: 12px; padding: 4px 12px;">Agotado</span>
+                            }
+                            else if (Model.Stock <= 5)
+                            {
+                                <span class="product-stock" style="background: rgba(251, 191, 36, 0.15); color: var(--color-warning); display: inline-block; margin-top: 5px; font-size: 12px; padding: 4px 12px;">@Model.Stock Unidades (Bajo)</span>
+                            }
+                            else
+                            {
+                                <span class="product-stock" style="display: inline-block; margin-top: 5px; font-size: 12px; padding: 4px 12px;">@Model.Stock Unidades</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div>
+                        <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display:block; margin-bottom: 3px;">estado de Visibilidad</span>
+                        @if (Model.Activo)
+                        {
+                            <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-success); font-weight: 700; font-size: 13px;">
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-success);  display: inline-block;"></span>
+                                Visible en la tienda virtual
+                            </span>
+                        }
+                        else
+                        {
+                            <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--color-danger); font-weight: 700; font-size: 13px;">
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-danger);  display: inline-block;"></span>
+                                Oculto en la tienda virtual
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* COLUMNA IMAGEN *@
+            <div class="col-md-5">
+                <div style="border: 1px solid var(--border-color); border-radius: 16px; background: rgba(0, 0, 0, 0.2); padding: 20px; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 280px;">
+                    <h5 style="margin-top: 0; color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Imagen de Exhibición</h5>
+                    <div style="width: 100%; height: 210px; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(255,255,255,0.01); ">
+                        @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+                        {
+                            <img src="@Model.ImagenUrl" alt="@Model.Nombre" style="max-width: 100%; max-height: 100%; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="glyphicon glyphicon-picture" style="font-size: 60px; color: rgba(255,255,255,0.05);"></span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border-color: var(--border-color); margin: 25px 0;" />
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <a href="@Url.Action("Index", "Productos")" class="btn btn-default" style="background: rgba(255, 255, 255, 0.05); color: #fff; border-color: var(--border-color); border-radius: 10px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 25px; transition: all 0.2s; font-weight: 600;">
+                Volver al listado
+            </a>
+            <a href="@Url.Action("Edit", "Productos", new { id = Model.ProductoId })" class="btn btn-warning" style="background: var(--color-warning); border-color: transparent; color: #0a0b10; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px;  transition: all 0.25s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                <span class="glyphicon glyphicon-pencil"></span> Modificar Producto
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
