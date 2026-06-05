@@ -42,6 +42,12 @@
                         <img src="@Model.WompiUrlQr" alt="QR comprobante" style="max-width:140px;" />
                     </p>
                 }
+
+                <div style="margin-top: 20px; margin-bottom: 15px;">
+                    <a href="@Url.Action("VerFactura", "Factura", new { id = Model.VentaId })" class="btn btn-success btn-lg" target="_blank" style="font-weight: bold; border-radius: 8px; padding: 10px 24px; display: inline-flex; align-items: center; gap: 8px;">
+                        <span class="glyphicon glyphicon-print"></span> Descargar Factura (PDF)
+                    </a>
+                </div>
             </div>
         </div>
     }

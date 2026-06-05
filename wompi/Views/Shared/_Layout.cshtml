@@ -244,8 +244,10 @@
                     // Validacion de seguridad: si algun item esta corrupto (cantidad es nula o NaN), limpiar
                     var isCorrupt = false;
                     for (var key in globalCart) {
-                        if (isNaN(globalCart[key].cantidad) || globalCart[key].cantidad === null || globalCart[key].precio === null || globalCart[key].precio === undefined) {
-                            isCorrupt = true;
+                        var it = globalCart[key];
+                        if (!it || isNaN(it.cantidad) || it.cantidad === null || isNaN(it.precio) || it.precio === null) {
+                            isCorrupt = true
+                            break;
                         }
                     }
                     if (isCorrupt) {
@@ -352,9 +354,11 @@
             var html = '';
             ids.forEach(function(id) {
                 var it = globalCart[id];
-                var sub = it.precio * it.cantidad;
+                var itemPrecio = parseFloat(it.precio) || 0;
+                var itemCantidad = parseInt(it.cantidad) || 0;
+                var sub = itemPrecio * itemCantidad;
                 total += sub;
-                totalUnits += it.cantidad;
+                totalUnits += itemCantidad;
                 
                 var imgMini = it.imagenUrl ? '<img src="' + it.imagenUrl + '" style="width: 45px; height: 45px; object-fit: contain; border-radius: 4px; border: 1px solid #eee; margin-right: 12px; background: white; padding: 2px;" />' : '<div style="width: 45px; height: 45px; background: #f8fafc; border: 1px solid #eee; border-radius: 4px; margin-right: 12px; display: flex; align-items: center; justify-content: center; color: #ccc;"><span class="glyphicon glyphicon-picture" style="font-size: 16px;"></span></div>';
                 
@@ -363,12 +367,12 @@
                                 imgMini +
                                 '<div style="flex: 1;">' +
                                     '<div style="font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px;" title="' + it.nombre + '">' + it.nombre + '</div>' +
-                                    '<div class="text-muted">$' + it.precio.toFixed(2) + ' c/u</div>' +
+                                    '<div class="text-muted">$' + itemPrecio.toFixed(2) + ' c/u</div>' +
                                 '</div>' +
                             '</div>' +
                             '<div style="display: flex; align-items: center; background: #f8fafc; border-radius: 4px; border: 1px solid #e9ecef; overflow: hidden;">' +
                                 '<button onclick="changeQty(' + id + ',-1)" style="border: none; background: transparent; padding: 2px 8px; font-weight: bold; color: #555;">-</button>' +
-                                '<span style="padding: 2px 5px; font-weight: bold; min-width: 20px; text-align: center;">' + it.cantidad + '</span>' +
+                                '<span style="padding: 2px 5px; font-weight: bold; min-width: 20px; text-align: center;">' + itemCantidad + '</span>' +
                                 '<button onclick="changeQty(' + id + ',1)" style="border: none; background: transparent; padding: 2px 8px; font-weight: bold; color: #555;">+</button>' +
                             '</div>' +
                             '<div style="font-weight: bold; padding-left: 10px; width: 60px; text-align: right;">$' + sub.toFixed(2) + '</div>' +

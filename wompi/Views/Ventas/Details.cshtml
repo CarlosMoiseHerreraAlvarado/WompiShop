@@ -1,4 +1,4 @@
-﻿@model wompi.Models.Venta
+@model wompi.Models.Venta
 @{
     ViewBag.Title = "Detalle de Venta";
 }
@@ -164,12 +164,19 @@
                 Volver
             </a>
             
+            @if (Model.estado == "Pagada")
+            {
+                <a href="@Url.Action("VerFactura", "Factura", new { id = Model.VentaId })" class="btn btn-primary" target="_blank" style="background: linear-gradient(135deg, var(--color-primary, #a855f7), #7c3aed); border-color: transparent; color: #fff; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px; transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <span class="glyphicon glyphicon-print"></span> Ver Factura (PDF)
+                </a>
+            }
+            
             @if (Model.estado == "Pendiente")
             {
                 using (Html.BeginForm("Pagar", "Ventas", new { id = Model.VentaId }, FormMethod.Post, new { style = "display:inline; margin:0;" }))
                 {
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-success" style="background: linear-gradient(135deg, var(--color-success), #10b981); border-color: transparent; color: #fff; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px;  transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;" onclick="return confirm('�Proceder al pago de la venta por $@Model.Total.ToString("N2") con la pasarela Wompi?')">
+                    <button type="submit" class="btn btn-success" style="background: linear-gradient(135deg, var(--color-success), #10b981); border-color: transparent; color: #fff; font-weight: 800; font-family: var(--font-accent); border-radius: 10px; height: 44px; padding: 0 30px;  transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;" onclick="return confirm('Proceder al pago de la venta por $@Model.Total.ToString("N2") con la pasarela Wompi?')">
                         💳 Pagar con Wompi — $ @Model.Total.ToString("N2")
                     </button>
                 }
